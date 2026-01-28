@@ -31,6 +31,10 @@ public class GUI extends Application
         int[] data2 = {33,34,25,44,39,16,55,54,48,27,37,29};
         addData(data1, "Portfolio A", 2024);
         addData(data2, "Portfolio B", 2025);
+
+        Data data = new Data();
+
+        data.getSymbolName("APPLE");
     }
 
     public void addData(int[] data, String name, int year) {
