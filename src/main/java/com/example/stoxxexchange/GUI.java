@@ -31,8 +31,8 @@ public class GUI extends Application
                        30,32,68,23,45,49,39,28,34,40,38,29,
                        66, 67, 10};
         int[] data2 = {33,34,25,44,39,16,55,54,48,27,37,29};
-        addData(data1, "Portfolio A", 2024);
-        addData(data2, "Portfolio B", 2025);
+        addData(data1, "Portfolio A", 2024, 3);
+        addData(data2, "Portfolio B", 2025, 5);
 
         Data data = new Data();
 
