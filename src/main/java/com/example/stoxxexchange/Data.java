@@ -3,10 +3,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-/*import javax.json.Json;
-import javax.json.JsonObject;
-import javax.json.JsonReader;
-import javax.json.JsonArray; */
 
 import jakarta.json.Json;            // Geändert: javax -> jakarta
 import jakarta.json.JsonObject;      // Geändert: javax -> jakarta
@@ -24,10 +20,10 @@ public class Data
 
     public String[] getSymbolName(String input)
     {
-        String URL_EN = "https://finnhub.io/api/v1/search?q=" + input + "&exchange=US&token=" + finnhubAPIKey;
+        String URL_US = "https://finnhub.io/api/v1/search?q=" + input + "&exchange=US&token=" + finnhubAPIKey;
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(URL_EN))
+                .uri(URI.create(URL_US))
                 .build();
         try
         {
@@ -39,7 +35,7 @@ public class Data
             try (JsonReader reader = Json.createReader(new java.io.StringReader(response.body())))
             {
                 JsonObject jsonObject = reader.readObject();
-                JsonArray results = jsonObject.getJsonArray("result"); //jsonObject.getJsonArray("result");
+                JsonArray results = jsonObject.getJsonArray("result");
                 int count = jsonObject.getInt("count", 0);
 
                 if (results == null || results.isEmpty() || count == 0)
@@ -79,10 +75,10 @@ public class Data
 
     public String[][] getSymbolPrice(String symbol, String startYear, String endYear)
     {
-        String URL_EN = "https://www.alphavantage.co/query?function=TIME_SERIES_MONTHLY&symbol=" + symbol + "&apikey=" + alphaVantageAPIKey;
+        String URL_US = "https://www.alphavantage.co/query?function=TIME_SERIES_MONTHLY&symbol=" + symbol + "&apikey=" + alphaVantageAPIKey;
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(URL_EN))
+                .uri(URI.create(URL_US))
                 .build();
 
         try
@@ -159,4 +155,5 @@ public class Data
         }
         return null;
     }
+
 }
