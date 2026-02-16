@@ -12,6 +12,8 @@ import jakarta.json.Json;            // Geändert: javax -> jakarta
 import jakarta.json.JsonObject;      // Geändert: javax -> jakarta
 import jakarta.json.JsonReader;      // Geändert: javax -> jakarta
 import jakarta.json.JsonArray;       // Geändert: javax -> jakarta
+
+import java.security.Key;
 import java.util.*;
 import java.io.StringReader;
 
@@ -22,7 +24,7 @@ public class Data
 
     public String[] getSymbolName(String input)
     {
-        String URL_EN = "https://finnhub.io/api/v1/search?q=" + input + "&exchange=US&token="+ finnhubAPIKey;
+        String URL_EN = "https://finnhub.io/api/v1/search?q=" + input + "&exchange=US&token=" + finnhubAPIKey;
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(URL_EN))
@@ -48,27 +50,26 @@ public class Data
 
                 String[] out = new String[count * 2];
                 System.out.printf("[Data-getSymbolName] Total results: %d (array Size: %d)\n", count, out.length);
-                for (int i = 0; i < count*2; i = i+2)
+                for (int i = 0; i < count * 2; i = i + 2)
                 {
-                    JsonObject item = results.getJsonObject(i/2);
+                    JsonObject item = results.getJsonObject(i / 2);
                     String symbol = item.getString("symbol", "");
                     String description = item.getString("description", "");
                     out[i] = symbol;
-                    out[i+1] = description;
+                    out[i + 1] = description;
                 }
 
-                for (int i = 0; i < count*2; i = i+2)
+                for (int i = 0; i < count * 2; i = i + 2)
                 {
                     System.out.printf("[Data-getSymbolName] Symbol (%d): %s\n", i, out[i]);
-                    System.out.printf("[Data-getSymbolName] Name (%d): %s\n", i+1, out[i+1]);
+                    System.out.printf("[Data-getSymbolName] Name (%d): %s\n", i + 1, out[i + 1]);
                 }
 
                 reader.close();
                 return out;
             }
 
-        }
-        catch (Exception e)
+        } catch (Exception e)
         {
             e.printStackTrace();
         }
@@ -76,9 +77,9 @@ public class Data
         return null;
     }
 
-    public String[] getSymbolPrice(String symbol, String startYear, String endYear) // Yearly
+    public String[][] getSymbolPrice(String symbol, String startYear, String endYear)
     {
-        String URL_EN = "https://www.alphavantage.co/query?function=TIME_SERIES_MONTHLY&symbol="+ symbol +"&apikey="+ alphaVantageAPIKey;
+        String URL_EN = "https://www.alphavantage.co/query?function=TIME_SERIES_MONTHLY&symbol=" + symbol + "&apikey=" + alphaVantageAPIKey;
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(URL_EN))
@@ -88,63 +89,71 @@ public class Data
         {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-            System.out.println("[Data-getSymbolName] Status Code: " + response.statusCode());
-            //System.out.println("[Data-getSymbolName] Response Body: " + response.body());
+            System.out.println("[Data-getSymbolPrice] Status Code: " + response.statusCode());
 
             try (JsonReader reader = Json.createReader(new java.io.StringReader(response.body())))
             {
                 JsonObject jsonObject = reader.readObject();
-
-                //JsonArray results = jsonObject.getJsonArray("Monthly Time Series"); //jsonObject.getJsonArray("result");
                 JsonObject results = jsonObject.getJsonObject("Monthly Time Series");
                 int count = results.size();
 
-                String minDate = startYear + "-01-01";
-                String maxDate = endYear + "-12-31";
-
-                List<String> filteredOpen = new ArrayList<>();
 
                 java.util.List<String> sortedKeys = new java.util.ArrayList<>(results.keySet());
                 java.util.Collections.sort(sortedKeys);
 
-                JsonObject resultobj = results.getJsonObject("2026-02-05");
+                System.out.printf("[Data-getSymbolPrice] Total results: %d\n", count);
 
-                System.out.printf("[Data-getSymbolName] Total results: %d\n", count);
-                String openPrice = resultobj.getString("1. open", "N/A");
-                System.out.printf("[Data-getSymbolName] StartDate: %s\n", openPrice);
+                String year = startYear;
+                List<String> keys = new ArrayList<>();
+
+                while (year.compareTo(endYear) <= 0)
+                {
+                    for (String key : results.keySet())
+                    {
+                        if (key.startsWith(year))
+                        {
+                            System.out.printf("[Data-getSymbolPrice] Found key: %s\n", key);
+                            keys.add(key);
+                        }
+                    }
+
+                    Collections.sort(keys);
+
+                    year = String.valueOf(Integer.parseInt(year) + 1);
+                }
+
+                String[][] out = new String[keys.size()][6];
+
+                for (int i = 0; i < keys.size(); i++)
+                {
+                    String dateKey = keys.get(i);
+                    JsonObject priceData = results.getJsonObject(dateKey);
+                    String openPrice = priceData.getString("1. open", "N/A");
+                    String closePrice = priceData.getString("4. close", "N/A");
+                    String highPrice = priceData.getString("2. high", "N/A");
+                    String lowPrice = priceData.getString("3. low", "N/A");
+                    String volume = priceData.getString("5. volume", "N/A");
+                    System.out.printf("[Data-getSymbolPrice] Date: %s, Open Price: %s, Close Price: %s, High Price: %s, Low Price: %s, Volume: %s\n",
+                            dateKey, openPrice, closePrice, highPrice, lowPrice, volume);
+                    out[i][0] = dateKey;
+                    out[i][1] = openPrice;
+                    out[i][2] = closePrice;
+                    out[i][3] = highPrice;
+                    out[i][4] = lowPrice;
+                    out[i][5] = volume;
+
+                }
+
 
                 reader.close();
+                return out;
 
-                /*if (results == null || results.isEmpty() || count == 0)
-                {
-                    System.out.println("[Data-getSymbolName] No results found.\n");
-                    return new String[0];
-                }
-
-                String[] out = new String[count * 2];
-                System.out.printf("[Data-getSymbolName] Total results: %d (array Size: %d)\n", count, out.length);
-                for (int i = 0; i < count*2; i = i+2)
-                {
-                    JsonObject item = results.getJsonObject(i/2);
-                    String symbol = item.getString("symbol", "");
-                    String description = item.getString("description", "");
-                    out[i] = symbol;
-                    out[i+1] = description;
-                }
-
-                for (int i = 0; i < count*2; i = i+2)
-                {
-                    System.out.printf("[Data-getSymbolName] Symbol (%d): %s\n", i, out[i]);
-                    System.out.printf("[Data-getSymbolName] Name (%d): %s\n", i+1, out[i+1]);
-                }
-
-                return out; */
-
-                reader.close();
+            } catch (Exception e)
+            {
+                e.printStackTrace();
             }
-
-        }
-        catch (Exception e)
+            return null;
+        } catch (Exception e)
         {
             e.printStackTrace();
         }
