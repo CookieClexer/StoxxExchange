@@ -108,11 +108,13 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             item.setNode(candle);
             if (item.getExtraValue() instanceof CandleStickExtraValues) {
                 CandleStickExtraValues extras = (CandleStickExtraValues) item.getExtraValue();
+                String year = getData().get(seriesIndex).getName();
                 Tooltip tooltip = new Tooltip(
+                        "Year: " + year + "\n" +
                         "Open: " + item.getYValue() + "\n" +
-                                "Close: " + extras.getClose() + "\n" +
-                                "High: " + extras.getHigh() + "\n" +
-                                "Low: " + extras.getLow()
+                        "Close: " + extras.getClose() + "\n" +
+                        "High: " + extras.getHigh() + "\n" +
+                        "Low: " + extras.getLow()
                 );
                 tooltip.setShowDelay(Duration.ZERO);
                 Tooltip.install(candle, tooltip);
