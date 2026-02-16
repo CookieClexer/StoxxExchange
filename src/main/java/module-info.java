@@ -3,7 +3,8 @@ module com.example.stoxxexchange {
     requires javafx.fxml;
     requires java.net.http;
     //requires java.json;
-    requires jakarta.json; // Geändert: javax -> jakarta
+    requires jakarta.json;
+    requires java.desktop; // Geändert: javax -> jakarta
 
 
     opens com.example.stoxxexchange to javafx.fxml;

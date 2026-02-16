@@ -31,8 +31,8 @@ public class GUI extends Application
         stage.setScene(scene);
         stage.show();
 
-        int[] data1 = {10, 50};
-        addData(data1, "Portfolio A", 2024, 10);
+        int[] data1 = {60, 55, 65, 75, 60, 70, 85, 90, 77, 80, 95, 10};
+        addData(data1, "Portfolio A", 2024, 1);
 
         Data data = new Data();
 
@@ -45,21 +45,59 @@ public class GUI extends Application
         XYChart.Series<String,Number>[] series = new XYChart.Series[data.length];
 
         int totalAmountOfYears = data.length / 12 == 0 ? 1 : data.length / 12 + 1;
+        int finalMonth = startMonth + data.length - 2;
 
         System.out.printf("[GUI - addData] Total amount of years: %d\n", totalAmountOfYears);
 
-        System.out.printf("startMonth: %d, data Length: %d\n", startMonth, data.length);
-        for(int i = startMonth; i <= 10; i++)
+        System.out.printf("[GUI - addData] startMonth: %d, data Length: %d\n", startMonth, data.length);
+        for(int i = startMonth; i <= finalMonth; i++)
         {
             series[i- startMonth] = new XYChart.Series<>();
             series[i- startMonth].getData().add(new XYChart.Data<>(months[i - 1], data[i - startMonth]));
-            System.out.printf("adding data: %s %d\n", months[i - 1], data[i - startMonth]);
+            System.out.printf("[GUI - addData] adding data: %s %d\n", months[i - 1], data[i - startMonth]);
             series[i- startMonth].getData().add(new XYChart.Data<>(months[i], data[i - startMonth + 1]));
-            System.out.printf("adding data: %s %d\n", months[i], data[i - startMonth + 1]);
+            System.out.printf("[GUI - addData] adding data: %s %d\n", months[i], data[i - startMonth + 1]);
             lineChart.getData().add(series[i- startMonth]);
+
+            String color = "";
+            if(data[i - startMonth] < data[i - startMonth + 1])
+            {
+                color = "#16c745"; // green
+            } else {
+                color = "#ff0000"; // red
+            }
+
+
+            XYChart.Series<String, Number> finalSeries = series[i - startMonth];    //convert to final for use in lambda
+            String finalColor = color;
+            Platform.runLater(() ->
+            {
+                Node seriesNode = finalSeries.getNode();
+                if (seriesNode != null)
+                {
+                    Node line = seriesNode.lookup(".chart-series-line");
+                    if (line != null)
+                    {
+
+                        line.setStyle("-fx-stroke: " + finalColor + ";");
+                    }
+
+                    // Also color individual data nodes (symbols)
+                    for (XYChart.Data<String, Number> d : finalSeries.getData())
+                    {
+                        Node symbol = d.getNode();
+                        if (symbol != null)
+                        {
+                            // Fill and stroke for the symbol; adjust radius via CSS if desired
+                            symbol.setStyle("-fx-background-color: rgba(0,0,0,0), rgba(0,0,0,0); -fx-border-color: rgba(0,0,0,0);");
+                        }
+                    }
+                }
+            });
         }
     }
 }
+
 
 
 
