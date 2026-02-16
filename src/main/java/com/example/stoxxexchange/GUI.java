@@ -37,7 +37,11 @@ public class GUI extends Application
         Data data = new Data();
 
         data.getSymbolName("APPLE");
-        data.getSymbolPrice("SEV", "0", "0");
+
+        String[][] symbols = data.getSymbolPrice("AAPL", "2020", "2024");
+
+        News news = new News();
+        news.getNews();
     }
 
     public void addData(int[] data, String name, int year, int startMonth)
