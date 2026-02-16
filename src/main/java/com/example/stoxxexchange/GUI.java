@@ -36,7 +36,8 @@ public class GUI extends Application
 
         Data data = new Data();
 
-        // data.getSymbolName("APPLE");
+        data.getSymbolName("APPLE");
+        data.getSymbolPrice("SEV", "0", "0");
     }
 
     public void addData(int[] data, String name, int year, int startMonth)
