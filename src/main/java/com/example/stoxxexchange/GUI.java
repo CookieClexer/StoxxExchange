@@ -130,6 +130,18 @@ public class GUI extends Application
         Scene scene = new Scene(root, 800, 600);
         stage.setScene(scene);
         stage.show();
+
+
+        News news = new News();
+
+        news.getNews();
+        String[][] newsResults = news.getNews("AAPL", "2025-12-01", "2025-12-30");
+
+        for (int i = 0; i < newsResults.length; i++) {
+            System.out.println("Source: " + newsResults[i][0]);
+            System.out.println("Headline: " + newsResults[i][1]);
+            System.out.println();
+        }
     }
 
     public void addData(String[][] data)
