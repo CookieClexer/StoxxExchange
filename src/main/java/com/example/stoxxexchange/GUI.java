@@ -6,12 +6,10 @@ import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.geometry.Orientation;
 import javafx.scene.Scene;
 import javafx.scene.chart.*;
-import javafx.scene.control.Button;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.TextField;
-import javafx.scene.control.ToolBar;
+import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.scene.chart.NumberAxis;
@@ -19,6 +17,7 @@ import javafx.scene.chart.XYChart;
 import javafx.util.Duration;
 
 import javax.swing.*;
+import javax.tools.Tool;
 
 public class GUI extends Application
 {
@@ -32,6 +31,7 @@ public class GUI extends Application
     //init JavaFX components
     CandleStickChart<String, Number> candleChart;
     ToolBar toolBar;
+    ToolBar sideBar;
 
     @Override
     public void start(Stage stage) {
@@ -114,7 +114,7 @@ public class GUI extends Application
             }
         });
 
-        //Toolbar setup
+        //Toolbar setup (Bottom)
         toolBar = new ToolBar(
             chooseStock,
             startYear,
@@ -122,10 +122,24 @@ public class GUI extends Application
             addStock
         );
 
+        CheckBox test = new CheckBox("Test");
+        CheckBox test2 = new CheckBox("Test2");
+        CheckBox test3 = new CheckBox("Test3");
+
+        //Toolbar setup Side
+        sideBar = new ToolBar(
+                test,
+                test2,
+                test3
+        );
+
+        sideBar.setOrientation(Orientation.VERTICAL);
+
         //Scene setup
         BorderPane root = new BorderPane();
         root.setCenter(candleChart);
         root.setBottom(toolBar);
+        root.setLeft(sideBar);
 
         Scene scene = new Scene(root, 800, 600);
         stage.setScene(scene);
@@ -158,7 +172,7 @@ public class GUI extends Application
             for(int k = 0; k < 12 && (i + k) < data.length; k++)
             {
                 series.getData().add(
-                        new XYChart.Data<>(months[k], Double.parseDouble(data[i+k][1]), new CandleStickChart.CandleStickExtraValues<Number>(Double.parseDouble(data[i+k][2]), Double.parseDouble(data[i+k][3]), Double.parseDouble(data[i+k][4])))
+                        new XYChart.Data<>(months[k], Double.parseDouble(data[i+k][1]), new CandleStickChart.CandleStickExtraValues<Number>(Double.parseDouble(data[i+k][2]), Double.parseDouble(data[i+k][3]), Double.parseDouble(data[i+k][4]), data[i+k][0]))
                 );
             }
 

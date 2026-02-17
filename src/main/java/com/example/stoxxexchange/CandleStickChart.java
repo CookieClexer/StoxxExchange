@@ -108,9 +108,16 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             item.setNode(candle);
             if (item.getExtraValue() instanceof CandleStickExtraValues) {
                 CandleStickExtraValues extras = (CandleStickExtraValues) item.getExtraValue();
-                String year = getData().get(seriesIndex).getName();
+                String dateLabel = extras.getDate() != null ? extras.getDate() : getData().get(seriesIndex).getName();
+
+                // Format date from "YYYY-MM-DD" to "DD MM YYYY"
+                if (dateLabel != null && dateLabel.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                    String[] parts = dateLabel.split("-");
+                    dateLabel = parts[2] + " " + parts[1] + " " + parts[0];
+                }
+
                 Tooltip tooltip = new Tooltip(
-                        "Year: " + year + "\n" +
+                        "Date: " + dateLabel + "\n" +
                         "Open: " + item.getYValue() + "\n" +
                         "Close: " + extras.getClose() + "\n" +
                         "High: " + extras.getHigh() + "\n" +
@@ -273,11 +280,20 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
         private Y close;
         private Y high;
         private Y low;
+        private String date;
 
         public CandleStickExtraValues(Y close, Y high, Y low) {
             this.close = close;
             this.high = high;
             this.low = low;
+            this.date = null;
+        }
+
+        public CandleStickExtraValues(Y close, Y high, Y low, String date) {
+            this.close = close;
+            this.high = high;
+            this.low = low;
+            this.date = date;
         }
 
         public Y getClose() {
@@ -290,6 +306,10 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
 
         public Y getLow() {
             return low;
+        }
+
+        public String getDate() {
+            return date;
         }
     }
 
