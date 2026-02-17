@@ -1,23 +1,41 @@
 package com.example.stoxxexchange;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.Scene;
 import javafx.scene.chart.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.TextField;
+import javafx.scene.control.ToolBar;
+import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.layout.StackPane;
+import javafx.util.Duration;
 
+import javax.swing.*;
 
 public class GUI extends Application
 {
+    String lastQuery = "";
+    String[] suggestions = {""};
+    boolean selectingItem = false;
+
+    //init other classes
     Data data = new Data();
 
-    LineChart<String,Number> lineChart;
+    //init JavaFX components
+    CandleStickChart<String, Number> candleChart;
+    ToolBar toolBar;
+
     @Override
     public void start(Stage stage) {
+        //Chart setup
         ObservableList<String> list = FXCollections.observableArrayList("jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec");
         stage.setTitle("StoxxExchange");
         //defining the axes
@@ -27,23 +45,94 @@ public class GUI extends Application
         final NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel("Price");
 
-        //creating the chart
-        final CandleStickChart<String, Number> candleChart = new CandleStickChart<>(xAxis, yAxis);
+        candleChart = new CandleStickChart<>(xAxis, yAxis);
         candleChart.setLegendVisible(false);
         candleChart.setTitle("Stock Portfolio");
 
-        StackPane root = new StackPane();
-        root.getChildren().add(candleChart);
+        ComboBox chooseStock = new ComboBox();
+        chooseStock.setEditable(true);
+        chooseStock.setMaxWidth(150);
 
-        Scene scene  = new Scene(root, 800, 600);
+        PauseTransition pause = new PauseTransition(Duration.seconds(1));
+
+        pause.setOnFinished(event -> {
+            String input = chooseStock.getEditor().getText();
+            if (input.length() < 2) return;
+            if (input.equalsIgnoreCase(lastQuery)) {
+                System.out.println("[GUI-start] skip search for: " + input + " (matches last query)");
+                return;
+            }
+            for (String suggestion : suggestions) {
+                if (input.equalsIgnoreCase(suggestion))
+                {
+                    System.out.println("[GUI-start] skip search for: " + input + " (matches suggestion)");
+                    return;
+                }
+            }
+
+            lastQuery = input;
+            suggestions = data.getSymbolName(input);
+            selectingItem = true; // suppress the listener during setAll
+            chooseStock.getItems().setAll(suggestions);
+            selectingItem = false;
+            chooseStock.show();
+        });
+
+        chooseStock.getEditor().textProperty().addListener((obs, oldText, newText) -> {
+            if (selectingItem) return;
+            pause.playFromStart();
+        });
+
+        TextField startYear = new TextField();
+        startYear.setPromptText("Start Year");
+        startYear.setMaxWidth(75);
+
+        TextField endYear = new TextField();
+        endYear.setPromptText("End Year");
+        endYear.setMaxWidth(75);
+
+        Button addStock = new Button("Add Stock");
+        addStock.setOnAction(new EventHandler<ActionEvent>() {
+            @Override
+            public void handle(ActionEvent actionEvent) {
+                String symbol = chooseStock.getEditor().getText().toUpperCase();
+                String start = startYear.getText();
+                String end = endYear.getText();
+
+                if (symbol.length()>5)
+                {
+                    System.out.println("[GUI-addStock] Invalid symbol: " + symbol + " (too long)");
+                    return;
+                }
+
+                addData(data.getSymbolPrice(symbol, start, end));
+
+                chooseStock.getEditor().clear();
+                chooseStock.getItems().clear();
+                startYear.clear();
+                endYear.clear();
+            }
+        });
+
+        //Toolbar setup
+        toolBar = new ToolBar(
+            chooseStock,
+            startYear,
+            endYear,
+            addStock
+        );
+
+        //Scene setup
+        BorderPane root = new BorderPane();
+        root.setCenter(candleChart);
+        root.setBottom(toolBar);
+
+        Scene scene = new Scene(root, 800, 600);
         stage.setScene(scene);
         stage.show();
-
-        data.getSymbolName("APPLE");
-        addData(data.getSymbolPrice("AAPL", "2020", "2025"), candleChart);
     }
 
-    public void addData(String[][] data, CandleStickChart<String, Number> candleChart)
+    public void addData(String[][] data)
     {
         String[] months = {"jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"};
 
