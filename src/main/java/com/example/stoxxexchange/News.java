@@ -71,4 +71,55 @@ public class News
     }
 
 
+    public String[][] getNews(String symbol, String start, String end) // return: source; headline; summary; url;
+    {
+        String URL_US = "https://finnhub.io/api/v1/company-news?symbol=" + symbol + "&from=" + start + "&to=" + end + "&token=" + finnhubAPIKey;
+        HttpClient client = HttpClient.newHttpClient();
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(URL_US))
+                .build();
+
+        try
+        {
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+
+            System.out.println("[News-getNews(2)] Status Code: " + response.statusCode());
+
+            try (JsonReader reader = Json.createReader(new java.io.StringReader(response.body())))
+            {
+                JsonArray jsonArray = reader.readArray();
+                int count = jsonArray.size();
+
+                if (jsonArray == null || jsonArray.isEmpty() || count == 0)
+                {
+                    System.out.println("[News-getNews(2)] No news found.\n");
+                    return new String[0][0];
+                }
+
+                String[][] out = new String[count][4];
+                System.out.printf("[News-getNews(2)] Total news: %d (array Size: %d)\n", count, out.length);
+                
+                for (int i = 0; i < count; i++)
+                {
+                    JsonObject item = jsonArray.getJsonObject(i);
+                    String source = item.getString("source", "");
+                    String headline = item.getString("headline", "");
+                    String summary = item.getString("summary", "");
+                    String url = item.getString("url", "");
+                    out[i][0] = source;
+                    out[i][1] = headline;
+                    out[i][2] = summary;
+                    out[i][3] = url;
+                }
+
+                return out;
+            }
+        }
+        catch (Exception e)
+        {
+            System.out.println("[News-getNews(2)] Error: " + e.getMessage());
+            return new String[0][0];
+        }
+
+    }
 }
