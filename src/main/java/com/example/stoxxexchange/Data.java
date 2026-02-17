@@ -97,6 +97,12 @@ public class Data
                 java.util.List<String> sortedKeys = new java.util.ArrayList<>(results.keySet());
                 java.util.Collections.sort(sortedKeys);
 
+                if (results == null || results.isEmpty() || count == 0)
+                {
+                    System.out.println("[Data-getSymbolName] No results found.\n");
+                    return new String[0][0];
+                }
+
                 System.out.printf("[Data-getSymbolPrice] Total results: %d\n", count);
 
                 String year = startYear;

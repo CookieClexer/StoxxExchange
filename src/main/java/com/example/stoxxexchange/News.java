@@ -18,7 +18,7 @@ public class News
 {
     private String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
 
-    public String[][] getNews()
+    public String[][] getNews() // return: source; headline; summary; url;
     {
         String URL_US = "https://finnhub.io/api/v1/news?category=general&token=" + finnhubAPIKey;
         HttpClient client = HttpClient.newHttpClient();
@@ -32,6 +32,35 @@ public class News
 
             System.out.println("[News-getNews(1)] Status Code: " + response.statusCode());
             System.out.println("[News-getNews(1)] Response Body: " + response.body());
+
+            try (JsonReader reader = Json.createReader(new java.io.StringReader(response.body())))
+            {
+                JsonArray jsonArray = reader.readArray();
+                int count = jsonArray.size();
+
+                if (jsonArray == null || jsonArray.isEmpty() || count == 0)
+                {
+                    System.out.println("[News-getNews(1)] No news found.\n");
+                    return new String[0][0];
+                }
+
+                String[][] out = new String[count][4];
+                System.out.printf("[News-getNews(1)] Total news: %d (array Size: %d)\n", count, out.length);
+                for (int i = 0; i < count; i++)
+                {
+                    JsonObject item = jsonArray.getJsonObject(i);
+                    String source = item.getString("source", "");
+                    String headline = item.getString("headline", "");
+                    String summary = item.getString("summary", "");
+                    String url = item.getString("url", "");
+                    out[i][0] = source;
+                    out[i][1] = headline;
+                    out[i][2] = summary;
+                    out[i][3] = url;
+                }
+
+                return out;
+            }
         }
         catch (Exception e)
         {
@@ -39,7 +68,7 @@ public class News
             return new String[0][0];
         }
 
-        return null;
     }
+
 
 }
