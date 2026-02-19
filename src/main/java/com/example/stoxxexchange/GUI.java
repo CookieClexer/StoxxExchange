@@ -39,6 +39,7 @@ public class GUI extends Application
     CandleStickChart<String, Number> candleChart;
     ToolBar toolBar;
     ToolBar sideBar;
+    ListView<String> newsTicker;
 
     @Override
     public void start(Stage stage) {
@@ -149,6 +150,20 @@ public class GUI extends Application
                 chooseStock.getItems().clear();
                 startYear.clear();
                 endYear.clear();
+
+                newsTicker.getItems().clear();
+                String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
+                if (stockNews != null)
+                {
+                    for (String[] singleNews : stockNews)
+                    {
+                        if (singleNews.length > 1)
+                        {
+                            newsTicker.getItems().add(singleNews[1]);
+
+                        }
+                    }
+                }
             }
         });
 
@@ -180,7 +195,7 @@ public class GUI extends Application
                 generalNews[1][1],
                 generalNews[2][1],
                 generalNews[3][1] */
-        ListView<String> newsTicker = new ListView<>(items);
+        newsTicker = new ListView<>(items);
         newsTicker.setMaxHeight(200);
 
         VBox vbox = new VBox();
