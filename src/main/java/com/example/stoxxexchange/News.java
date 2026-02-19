@@ -8,6 +8,7 @@ import jakarta.json.Json;            // Geändert: javax -> jakarta
 import jakarta.json.JsonObject;      // Geändert: javax -> jakarta
 import jakarta.json.JsonReader;      // Geändert: javax -> jakarta
 import jakarta.json.JsonArray;       // Geändert: javax -> jakarta
+import javafx.collections.*;
 
 import java.security.Key;
 import java.util.*;
@@ -68,6 +69,19 @@ public class News
             return new String[0][0];
         }
 
+    }
+
+    public ObservableList<String> getNewsHeadlines() {
+        String[][] newsData = getNews();
+        ObservableList<String> headlines = FXCollections.observableArrayList();
+
+        for (String[] newsItem : newsData) {
+            if (newsItem.length > 1) { // Sicherstellen, dass die Headline vorhanden ist
+                headlines.add(newsItem[1]); // Index 1 enthält die Headline
+            }
+        }
+
+        return headlines;
     }
 
 
