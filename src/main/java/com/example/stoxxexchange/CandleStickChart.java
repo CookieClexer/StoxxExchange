@@ -2,25 +2,15 @@ package com.example.stoxxexchange;
 
 import com.example.stoxxexchange.node.Candle;
 import javafx.animation.FadeTransition;
-import javafx.animation.PathTransition;
 import javafx.beans.InvalidationListener;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.chart.Axis;
-import javafx.scene.chart.LineChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.Region;
-import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
 import javafx.scene.shape.Line;
-import javafx.scene.shape.MoveTo;
 import javafx.scene.shape.Path;
-import javafx.scene.shape.VLineTo;
 import javafx.util.Duration;
 
 import java.util.*;
@@ -33,7 +23,7 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
 
     private static final double DEFAULT_CANDLE_WIDTH = 20d;
 
-    private double candleWidth;//TODO Try to calculate candle width
+    private double candleWidth;
 
     private ObservableList<Data<X, Y>> horizontalMarkers;
 
@@ -110,19 +100,22 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
                 CandleStickExtraValues extras = (CandleStickExtraValues) item.getExtraValue();
                 String dateLabel = extras.getDate() != null ? extras.getDate() : getData().get(seriesIndex).getName();
 
-                // Format date from "YYYY-MM-DD" to "DD MM YYYY"
+                // Format date from "YYYY-MM-DD" to "DD.MM.YYYY"
                 if (dateLabel != null && dateLabel.matches("\\d{4}-\\d{2}-\\d{2}")) {
                     String[] parts = dateLabel.split("-");
-                    dateLabel = parts[2] + " " + parts[1] + " " + parts[0];
+                    dateLabel = parts[2] + "." + parts[1] + "." + parts[0];
                 }
 
-                Tooltip tooltip = new Tooltip(
+                String tooltipText = "";
+                tooltipText +=
+                        extras.getStockName() + "\n" +
                         "Date: " + dateLabel + "\n" +
                         "Open: " + item.getYValue() + "\n" +
                         "Close: " + extras.getClose() + "\n" +
                         "High: " + extras.getHigh() + "\n" +
-                        "Low: " + extras.getLow()
-                );
+                        "Low: " + extras.getLow();
+
+                Tooltip tooltip = new Tooltip(tooltipText);
                 tooltip.setShowDelay(Duration.ZERO);
                 Tooltip.install(candle, tooltip);
             }
@@ -195,9 +188,8 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
         if (getData() == null) return;
         for (int seriesIndex = 0; seriesIndex < getData().size(); seriesIndex++) {
             Series<X, Y> series = getData().get(seriesIndex);
-            //TODO Add here logic to delete current price and open position lines
             Iterator<Data<X, Y>> iterator = getDisplayedDataIterator(series);
-            while (iterator.hasNext()) {//TODO Add bars limit
+            while (iterator.hasNext()) {
                 Data<X, Y> item = iterator.next();
                 double x = getXAxis().getDisplayPosition(getCurrentDisplayedXValue(item));
                 double y = getYAxis().getDisplayPosition(getCurrentDisplayedYValue(item));
@@ -281,12 +273,14 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
         private Y high;
         private Y low;
         private String date;
+        private String stockName;
 
         public CandleStickExtraValues(Y close, Y high, Y low) {
             this.close = close;
             this.high = high;
             this.low = low;
             this.date = null;
+            this.stockName = null;
         }
 
         public CandleStickExtraValues(Y close, Y high, Y low, String date) {
@@ -294,6 +288,15 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             this.high = high;
             this.low = low;
             this.date = date;
+            this.stockName = null;
+        }
+
+        public CandleStickExtraValues(Y close, Y high, Y low, String date, String stockName) {
+            this.close = close;
+            this.high = high;
+            this.low = low;
+            this.date = date;
+            this.stockName = stockName;
         }
 
         public Y getClose() {
@@ -310,6 +313,10 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
 
         public String getDate() {
             return date;
+        }
+
+        public String getStockName() {
+            return stockName;
         }
     }
 

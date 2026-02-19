@@ -83,3 +83,11 @@
 .chart-plot-background {
     -fx-background-color: rgba(25, 25, 25, 0.25);
 }
+
+.tool-bar {
+    -fx-background-color: #121212;
+}
+
+.check-box {
+    -fx-text-fill: #F8F8F8;
+}
