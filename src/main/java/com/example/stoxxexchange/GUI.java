@@ -106,6 +106,8 @@ public class GUI extends Application
             chooseStock.getItems().setAll(items);
             selectingItem = false;
             chooseStock.show();
+
+
         });
 
         // Add this listener to replace selected name with symbol
@@ -178,24 +180,20 @@ public class GUI extends Application
         //Toolbar setup Side
         sideBar = new ToolBar();
 
-        String[][] generalNews = news.getNews();
+//        String[][] generalNews = news.getNews();
 
 
-        ObservableList<String> items = FXCollections.observableArrayList();
-
-        if (generalNews != null) {
-            for (String[] singleNews : generalNews) {
-                // Index 1 enthält die Headline (basierend auf Ihrem vorherigen Code)
-                if (singleNews.length > 1) {
-                    items.add(singleNews[1]);
-                }
-            }
-        }
-                /*generalNews[0][1],
-                generalNews[1][1],
-                generalNews[2][1],
-                generalNews[3][1] */
-        newsTicker = new ListView<>(items);
+//        ObservableList<String> items = FXCollections.observableArrayList();
+//
+//        if (generalNews != null) {
+//            for (String[] singleNews : generalNews) {
+//                // Index 1 enthält die Headline (basierend auf Ihrem vorherigen Code)
+//                if (singleNews.length > 1) {
+//                    items.add(singleNews[1]);
+//                }
+//            }
+//        }
+        newsTicker = new ListView<>(news.getNewsHeadlines());
         newsTicker.setMaxHeight(200);
 
         VBox vbox = new VBox();
@@ -222,16 +220,6 @@ public class GUI extends Application
         stage.show();
 
 
-
-
-
-        String[][] newsResults = news.getNews("AAPL", "2025-12-01", "2025-12-30");
-
-        for (int i = 0; i < newsResults.length; i++) {
-            System.out.println("Source: " + newsResults[i][0]);
-            System.out.println("Headline: " + newsResults[i][1]);
-            System.out.println();
-        }
     }
 
     public void addData(String[][] data, String symbol)
@@ -284,6 +272,8 @@ public class GUI extends Application
             deleteBtn.setOnAction(e -> {
                 candleChart.getData().remove(series);       // removes series + cleans up chart nodes
                 sideBar.getItems().remove(stock);           // removes the HBox from toolbar
+                newsTicker.getItems().clear();
+                newsTicker.getItems().addAll(news.getNewsHeadlines());
             });
 
             sideBar.getItems().add(stock);
