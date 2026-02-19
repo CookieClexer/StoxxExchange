@@ -2,24 +2,28 @@ package com.example.stoxxexchange;
 
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.geometry.Orientation;
+import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.util.Duration;
+import javafx.util.StringConverter;
 
-import javax.swing.*;
-import javax.tools.Tool;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GUI extends Application
 {
@@ -52,9 +56,31 @@ public class GUI extends Application
         candleChart.setLegendVisible(false);
         candleChart.setTitle("Stock Portfolio");
 
-        ComboBox chooseStock = new ComboBox();
+        ComboBox<StockItem> chooseStock = new ComboBox<>(); // Add <StockItem> type
         chooseStock.setEditable(true);
         chooseStock.setMaxWidth(150);
+
+        chooseStock.setConverter(new StringConverter<StockItem>() {
+            @Override
+            public String toString(StockItem item) {
+                return item != null ? item.getSymbol() : "";
+            }
+
+            @Override
+            public StockItem fromString(String string) {
+                // Allow free text entry - just wrap it as a StockItem with empty name
+                if (string == null || string.isEmpty()) return null;
+                return new StockItem(string, string);
+            }
+        });
+
+        chooseStock.setCellFactory(lv -> new ListCell<StockItem>() {
+            @Override
+            protected void updateItem(StockItem item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(item == null || empty ? "" : item.getName());
+            }
+        });
 
         PauseTransition pause = new PauseTransition(Duration.seconds(1));
 
@@ -65,20 +91,29 @@ public class GUI extends Application
                 System.out.println("[GUI-start] skip search for: " + input + " (matches last query)");
                 return;
             }
-            for (String suggestion : suggestions) {
-                if (input.equalsIgnoreCase(suggestion))
-                {
-                    System.out.println("[GUI-start] skip search for: " + input + " (matches suggestion)");
-                    return;
-                }
-            }
 
             lastQuery = input;
-            suggestions = data.getSymbolName(input);
-            selectingItem = true; // suppress the listener during setAll
-            chooseStock.getItems().setAll(suggestions);
+            String[] rawResults = data.getSymbolName(input);
+
+            // Convert array to StockItem objects
+            List<StockItem> items = new ArrayList<>();
+            for (int i = 0; i < rawResults.length - 1; i += 2) {
+                items.add(new StockItem(rawResults[i], rawResults[i + 1]));
+            }
+
+            selectingItem = true;
+            chooseStock.getItems().setAll(items);
             selectingItem = false;
             chooseStock.show();
+        });
+
+        // Add this listener to replace selected name with symbol
+        chooseStock.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
+            if (newVal != null) {
+                selectingItem = true;
+                lastQuery = newVal.getSymbol();
+                selectingItem = false;
+            }
         });
 
         chooseStock.getEditor().textProperty().addListener((obs, oldText, newText) -> {
@@ -108,7 +143,7 @@ public class GUI extends Application
                     return;
                 }
 
-                addData(data.getSymbolPrice(symbol, start, end));
+                addData(data.getSymbolPrice(symbol, start, end), symbol);
 
                 chooseStock.getEditor().clear();
                 chooseStock.getItems().clear();
@@ -125,16 +160,8 @@ public class GUI extends Application
             addStock
         );
 
-        CheckBox test = new CheckBox("Test");
-        CheckBox test2 = new CheckBox("Test2");
-        CheckBox test3 = new CheckBox("Test3");
-
         //Toolbar setup Side
-        sideBar = new ToolBar(
-                test,
-                test2,
-                test3
-        );
+        sideBar = new ToolBar();
 
         String[][] generalNews = news.getNews();
 
@@ -158,6 +185,7 @@ public class GUI extends Application
 
         VBox vbox = new VBox();
         vbox.getChildren().addAll(candleChart, newsTicker);
+        VBox.setVgrow(candleChart, javafx.scene.layout.Priority.ALWAYS);
 
         sideBar.setOrientation(Orientation.VERTICAL);
 
@@ -173,6 +201,8 @@ public class GUI extends Application
         root.setLeft(hbox);
 
         Scene scene = new Scene(root, 800, 600);
+        String css = getClass().getResource("/styles/CandleStickChartStyles.css").toExternalForm();
+        scene.getStylesheets().add(css);
         stage.setScene(scene);
         stage.show();
 
@@ -189,13 +219,13 @@ public class GUI extends Application
         }
     }
 
-    public void addData(String[][] data)
+    public void addData(String[][] data, String symbol)
     {
         String[] months = {"jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"};
 
         for(int i = 0; i <= data.length-1; i += 12)
         {
-            String name = data[i][0].substring(0, 4);
+            String name = symbol + ": " + data[i][0].substring(0, 4);
             System.out.println("[GUI-addData] name: " + name);
 
             XYChart.Series<String,Number> series = new XYChart.Series<>();
@@ -203,17 +233,45 @@ public class GUI extends Application
             for(int k = 0; k < 12 && (i + k) < data.length; k++)
             {
                 series.getData().add(
-                        new XYChart.Data<>(months[k], Double.parseDouble(data[i+k][1]), new CandleStickChart.CandleStickExtraValues<Number>(Double.parseDouble(data[i+k][2]), Double.parseDouble(data[i+k][3]), Double.parseDouble(data[i+k][4]), data[i+k][0]))
+                        new XYChart.Data<>(months[k], Double.parseDouble(data[i+k][1]), new CandleStickChart.CandleStickExtraValues<Number>(Double.parseDouble(data[i+k][2]), Double.parseDouble(data[i+k][3]), Double.parseDouble(data[i+k][4]), data[i+k][0], name))
                 );
             }
 
-            ObservableList<XYChart.Series<String, Number>> chartData = candleChart.getData();
-            if (chartData == null) {
-                chartData = FXCollections.observableArrayList(series);
-                candleChart.setData(chartData);
+            // Add series to chart
+            if (candleChart.getData() == null) {
+                candleChart.setData(FXCollections.observableArrayList(series));
             } else {
                 candleChart.getData().add(series);
             }
+
+            CheckBox cb = new CheckBox(name);
+            cb.setSelected(true);
+
+            Button deleteBtn = new Button("✕");
+            deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: red; -fx-cursor: hand;");
+
+            HBox stock = new HBox(5, cb, deleteBtn);
+            stock.setAlignment(Pos.CENTER_LEFT);
+
+            // Hide/show listener
+            cb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
+                if (series.getNode() != null) {
+                    series.getNode().setVisible(isNowSelected);
+                }
+                for (XYChart.Data<String, Number> dataPoint : series.getData()) {
+                    if (dataPoint.getNode() != null) {
+                        dataPoint.getNode().setVisible(isNowSelected);
+                    }
+                }
+            });
+
+            // Delete button
+            deleteBtn.setOnAction(e -> {
+                candleChart.getData().remove(series);       // removes series + cleans up chart nodes
+                sideBar.getItems().remove(stock);           // removes the HBox from toolbar
+            });
+
+            sideBar.getItems().add(stock);
         }
     }
 }
