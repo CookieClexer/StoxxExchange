@@ -11,6 +11,8 @@ import javafx.scene.Scene;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
@@ -27,6 +29,7 @@ public class GUI extends Application
 
     //init other classes
     Data data = new Data();
+    News news = new News();
 
     //init JavaFX components
     CandleStickChart<String, Number> candleChart;
@@ -133,22 +136,50 @@ public class GUI extends Application
                 test3
         );
 
+        String[][] generalNews = news.getNews();
+
+
+        ObservableList<String> items = FXCollections.observableArrayList();
+
+        if (generalNews != null) {
+            for (String[] singleNews : generalNews) {
+                // Index 1 enthält die Headline (basierend auf Ihrem vorherigen Code)
+                if (singleNews.length > 1) {
+                    items.add(singleNews[1]);
+                }
+            }
+        }
+                /*generalNews[0][1],
+                generalNews[1][1],
+                generalNews[2][1],
+                generalNews[3][1] */
+        ListView<String> newsTicker = new ListView<>(items);
+        newsTicker.setMaxHeight(200);
+
+        VBox vbox = new VBox();
+        vbox.getChildren().addAll(candleChart, newsTicker);
+
         sideBar.setOrientation(Orientation.VERTICAL);
 
         //Scene setup
         BorderPane root = new BorderPane();
-        root.setCenter(candleChart);
+        root.setCenter(vbox);
+        HBox hbox = new HBox();
+        ListView listView = new ListView();
+
+        listView.getItems().addAll("Item 1", "Item 2", "Item 3");
+        hbox.getChildren().addAll(sideBar);
         root.setBottom(toolBar);
-        root.setLeft(sideBar);
+        root.setLeft(hbox);
 
         Scene scene = new Scene(root, 800, 600);
         stage.setScene(scene);
         stage.show();
 
 
-        News news = new News();
 
-        news.getNews();
+
+
         String[][] newsResults = news.getNews("AAPL", "2025-12-01", "2025-12-30");
 
         for (int i = 0; i < newsResults.length; i++) {
