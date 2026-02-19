@@ -98,7 +98,7 @@ public class News
 
                 String[][] out = new String[count][4];
                 System.out.printf("[News-getNews(2)] Total news: %d (array Size: %d)\n", count, out.length);
-                
+
                 for (int i = 0; i < count; i++)
                 {
                     JsonObject item = jsonArray.getJsonObject(i);
