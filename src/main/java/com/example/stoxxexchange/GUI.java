@@ -22,7 +22,9 @@ import javafx.util.Duration;
 import javafx.util.StringConverter;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class GUI extends Application
 {
@@ -32,6 +34,9 @@ public class GUI extends Application
     //init other classes
     Data data = new Data();
     News news = new News();
+
+    // Maps symbol -> its RadioButton in newsToolBar
+    Map<String, RadioButton> newsRadioButtons = new HashMap<>();
 
     //init JavaFX components
     CandleStickChart<String, Number> candleChart;
@@ -166,6 +171,10 @@ public class GUI extends Application
                     return;
                 }
 
+                // Apply defaults for partial year range input
+                if (start.isEmpty()) start = "1900";
+                if (end.isEmpty()) end = "9999";
+
                 // Fetch and add stock data to chart
                 addData(data.getSymbolPrice(symbol, start, end), symbol);
 
@@ -175,28 +184,32 @@ public class GUI extends Application
                 startYear.clear();
                 endYear.clear();
 
-                RadioButton rb = new RadioButton(symbol);
-                rb.setToggleGroup(newsToggleGroup);
+                // Only add a news RadioButton the first time this symbol is added
+                if (!newsRadioButtons.containsKey(symbol)) {
+                    RadioButton rb = new RadioButton(symbol);
+                    rb.setToggleGroup(newsToggleGroup);
 
-                String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
+                    String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
 
-                // News ticker listener - display headlines when selected
-                rb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
-                    if (isNowSelected) {
-                        // Populate news ticker with headlines from this stock
-                        ObservableList<String> newsItems = FXCollections.observableArrayList();
-                        if (stockNews != null) {
-                            for (String[] newsItem : stockNews) {
-                                if (newsItem.length > 1) {
-                                    newsItems.add(newsItem[1]); // Add headline
+                    // News ticker listener - display headlines when selected
+                    rb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
+                        if (isNowSelected) {
+                            // Populate news ticker with headlines from this stock
+                            ObservableList<String> newsItems = FXCollections.observableArrayList();
+                            if (stockNews != null) {
+                                for (String[] newsItem : stockNews) {
+                                    if (newsItem.length > 1) {
+                                        newsItems.add(newsItem[1]); // Add headline
+                                    }
                                 }
                             }
+                            newsTicker.setItems(newsItems);
                         }
-                        newsTicker.setItems(newsItems);
-                    }
-                });
+                    });
 
-                newsToolBar.getItems().add(rb);
+                    newsRadioButtons.put(symbol, rb);
+                    newsToolBar.getItems().add(rb);
+                }
             }
         });
 
@@ -292,12 +305,26 @@ public class GUI extends Application
 
     public void addData(String[][] data, String symbol)
     {
+        if (data == null || data.length == 0) return;
+
         String[] months = {"jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"};
+
+        // Collect existing series names once for O(1) duplicate checks inside the loop
+        java.util.Set<String> existingNames = new java.util.HashSet<>();
+        for (XYChart.Series<String, Number> s : candleChart.getData()) {
+            existingNames.add(s.getName());
+        }
 
         for(int i = 0; i <= data.length-1; i += 12)
         {
             String name = symbol + ": " + data[i][0].substring(0, 4);
             System.out.println("[GUI-addData] name: " + name);
+
+            // Skip years that are already loaded in the chart
+            if (existingNames.contains(name)) {
+                System.out.println("[GUI-addData] skipping duplicate: " + name);
+                continue;
+            }
 
             XYChart.Series<String,Number> series = new XYChart.Series<>();
             series.setName(name);
@@ -339,6 +366,21 @@ public class GUI extends Application
             deleteBtn.setOnAction(e -> {
                 candleChart.getData().remove(series);       // removes series + cleans up chart nodes
                 sideBar.getItems().remove(stock);           // removes the HBox from toolbar
+
+                // If no sidebar items remain for this symbol, remove its news RadioButton
+                boolean hasRemaining = sideBar.getItems().stream().anyMatch(item -> {
+                    if (item instanceof HBox) {
+                        return ((HBox) item).getChildren().stream().anyMatch(node ->
+                            node instanceof CheckBox &&
+                            ((CheckBox) node).getText().startsWith(symbol + ": ")
+                        );
+                    }
+                    return false;
+                });
+                if (!hasRemaining && newsRadioButtons.containsKey(symbol)) {
+                    newsToolBar.getItems().remove(newsRadioButtons.get(symbol));
+                    newsRadioButtons.remove(symbol);
+                }
             });
 
             sideBar.getItems().add(stock);
