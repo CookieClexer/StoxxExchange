@@ -1,93 +1,454 @@
-.candlestick-tooltip-label {
-    -fx-font-size: 0.75em;
-    -fx-font-weight: bold;
-    -fx-text-fill: #F8F8F8;
-    -fx-padding: 2 5 2 0;
+/* =============================================================================
+   StoxxExchange – Dark Theme Stylesheet
+   Color palette:
+     bg-darkest  : #0d0d0d
+     bg-dark     : #121212
+     bg-medium   : #1e1e1e
+     bg-light    : #2a2a2a
+     border      : #3a3a3a
+     text-primary: #f0f0f0
+     text-muted  : #909090
+     accent-blue : #106ece
+     bullish     : #32e132
+     bearish     : #ff3232
+   ============================================================================= */
+
+
+/* -----------------------------------------------------------------------------
+   Root / Scene background
+   ----------------------------------------------------------------------------- */
+
+.root {
+    -fx-base: #1e1e1e;
+    -fx-background: #121212;
+    -fx-background-color: #121212;
+    -fx-text-fill: #f0f0f0;
+    -fx-font-family: "System";
 }
 
+
+/* -----------------------------------------------------------------------------
+   Labels
+   ----------------------------------------------------------------------------- */
+
+.label {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   VBox / HBox / BorderPane containers
+   ----------------------------------------------------------------------------- */
+
+.vbox, .hbox {
+    -fx-background-color: #121212;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Scroll pane (sidebar and news toolbar wrapper)
+   ----------------------------------------------------------------------------- */
+
+.scroll-pane {
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: #1e1e1e;
+}
+
+.scroll-pane .corner {
+    -fx-background-color: #1e1e1e;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Candlestick chart – candle nodes
+   ----------------------------------------------------------------------------- */
+
+/* High/Low wick line */
+.candlestick-line.close-above-open {
+    -fx-stroke: #32e132;
+    -fx-stroke-width: 2px;
+}
+
+.candlestick-line.open-above-close {
+    -fx-stroke: #ff3232;
+    -fx-stroke-width: 2px;
+}
+
+/* Body bar */
+.candlestick-bar.close-above-open {
+    -fx-background-color: #32e132;
+    -fx-border-color: #32e132;
+    -fx-border-width: 1 1 1 1;
+}
+
+.candlestick-bar.open-above-close {
+    -fx-background-color: #ff3232;
+    -fx-border-color: #ff3232;
+    -fx-border-width: 1 1 1 1;
+}
+
+/* Average / trend line drawn over the series */
 .candlestick-average-line {
     -fx-stroke: #106ece;
     -fx-stroke-width: 2px;
 }
 
-.candlestick-candle {
-    -fx-background-color: rgb(255,34,34,1.00);
+
+/* -----------------------------------------------------------------------------
+   Tooltip
+   ----------------------------------------------------------------------------- */
+
+.tooltip {
+    -fx-background-color: #1e1e1e;
+    -fx-background-radius: 4px;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+    -fx-padding: 6 10 6 10;
 }
 
-.candlestick-line.close-above-open {
-    -fx-stroke: rgb(50,225,50,1.00);
-    -fx-stroke-width: 3px;
-}
-
-.candlestick-line.open-above-close {
-    -fx-stroke: rgb(255,50,50,1.00);
-    -fx-stroke-width: 3px;
-}
-
-.candlestick-bar.close-above-open {
-    -fx-background-color: rgb(50,225,50,1.00);
-    -fx-border-width: 1, 1,1,1;
+.candlestick-tooltip-label {
+    -fx-font-size: 0.75em;
     -fx-font-weight: bold;
-    -fx-border-color: rgb(50,225,50,1.00);
+    -fx-text-fill: #f0f0f0;
+    -fx-padding: 2 5 2 0;
 }
 
-.candlestick-bar.open-above-close {
-    -fx-background-color: rgb(255,50,50,1.00);
-    -fx-border-width: 1, 1,1,1;
-    -fx-font-weight: bold;
-    -fx-border-color: rgb(255,50,50,1.00);
-}
 
-.label-gray {
-    -fx-background-color: rgb(255,0,255,1);
-}
-
-.axis {
-    -fx-text-fill: #F8F8F8;
-    -fx-font-color: #F8F8F8;
-    -fx-tick-label-fill: #F8F8F8;
-    -fx-font-size: 18pt;
-    -fx-font-family: "JetBrains Mono ExtraBold";
-    -fx-tick-length: 20;
-    -fx-minor-tick-length: 10;
-}
-
-.chart-vertical-grid-lines,
-.chart-horizontal-grid-lines {
-    -fx-stroke: rgb(5, 5, 5);
-    -fx-stroke-width: 1px;
-}
-
-.chart-title {
-    -fx-text-fill: #F8F8F8;
-    -fx-font-size: 20pt;
-    -fx-font-family: "JetBrains Mono ExtraBold";
-}
-
-.axis-label {
-    -fx-text-fill: #F8F8F8;
-}
-
-.axis-tick-mark {
-    -fx-stroke: #F8F8F8;
-    -fx-stroke-width: 3;
-}
-.axis-minor-tick-mark {
-    -fx-stroke: #F8F8F8;
-}
+/* -----------------------------------------------------------------------------
+   Chart background and layout
+   ----------------------------------------------------------------------------- */
 
 .chart {
     -fx-background-color: #121212;
+    -fx-padding: 8px;
 }
 
 .chart-plot-background {
-    -fx-background-color: rgba(25, 25, 25, 0.25);
+    -fx-background-color: #1a1a1a;
 }
+
+.chart-content {
+    -fx-padding: 4px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Chart title and legend
+   ----------------------------------------------------------------------------- */
+
+.chart-title {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 16pt;
+    -fx-font-weight: bold;
+}
+
+.chart-legend {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 4 8 4 8;
+}
+
+.chart-legend-item-symbol {
+    -fx-background-radius: 2px;
+}
+
+.chart-legend-item {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 11px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Grid lines
+   ----------------------------------------------------------------------------- */
+
+.chart-vertical-grid-lines,
+.chart-horizontal-grid-lines {
+    -fx-stroke: #2a2a2a;
+    -fx-stroke-width: 1px;
+}
+
+.chart-alternative-row-fill,
+.chart-alternative-column-fill {
+    -fx-fill: transparent;
+}
+
+.chart-vertical-zero-line,
+.chart-horizontal-zero-line {
+    -fx-stroke: #3a3a3a;
+    -fx-stroke-width: 1px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Axes
+   ----------------------------------------------------------------------------- */
+
+.axis {
+    -fx-tick-label-fill: #f0f0f0;
+    -fx-font-size: 11pt;
+    -fx-tick-length: 6;
+    -fx-minor-tick-length: 3;
+}
+
+.axis-label {
+    -fx-text-fill: #909090;
+    -fx-font-size: 10pt;
+}
+
+.axis-tick-mark {
+    -fx-stroke: #909090;
+    -fx-stroke-width: 1px;
+}
+
+.axis-minor-tick-mark {
+    -fx-stroke: #3a3a3a;
+    -fx-stroke-width: 1px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Toolbar
+   ----------------------------------------------------------------------------- */
 
 .tool-bar {
-    -fx-background-color: #121212;
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px 0 0 0;
+    -fx-padding: 6 10 6 10;
+    -fx-spacing: 8px;
 }
 
+.tool-bar .separator {
+    -fx-background-color: #3a3a3a;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Buttons
+   ----------------------------------------------------------------------------- */
+
+.button {
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: #f0f0f0;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 4 12 4 12;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #106ece;
+    -fx-border-color: #106ece;
+}
+
+.button:pressed {
+    -fx-background-color: #0d5baa;
+    -fx-border-color: #0d5baa;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Text fields and combo boxes
+   ----------------------------------------------------------------------------- */
+
+.text-field {
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: #f0f0f0;
+    -fx-prompt-text-fill: #606060;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+    -fx-padding: 4 8 4 8;
+}
+
+.text-field:focused {
+    -fx-border-color: #106ece;
+}
+
+.combo-box {
+    -fx-background-color: #2a2a2a;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 4px;
+    -fx-background-radius: 4px;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: #2a2a2a;
+    -fx-text-fill: #f0f0f0;
+    -fx-padding: 4 8 4 8;
+}
+
+.combo-box:focused {
+    -fx-border-color: #106ece;
+}
+
+.combo-box .arrow-button {
+    -fx-background-color: #3a3a3a;
+    -fx-background-radius: 0 4px 4px 0;
+}
+
+.combo-box .arrow {
+    -fx-background-color: #f0f0f0;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, #00000099, 8, 0, 0, 2);
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #f0f0f0;
+    -fx-padding: 5 10 5 10;
+}
+
+.combo-box-popup .list-cell:hover {
+    -fx-background-color: #2a2a2a;
+}
+
+.combo-box-popup .list-cell:selected {
+    -fx-background-color: #106ece;
+}
+
+
+/* -----------------------------------------------------------------------------
+   List view (news ticker and sidebar)
+   ----------------------------------------------------------------------------- */
+
+.list-view {
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+}
+
+.list-cell {
+    -fx-background-color: #1e1e1e;
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 11px;
+    -fx-padding: 5 10 5 10;
+    -fx-border-width: 0 0 1px 0;
+    -fx-border-color: #2a2a2a;
+}
+
+.list-cell:odd {
+    -fx-background-color: #1a1a1a;
+}
+
+.list-cell:selected {
+    -fx-background-color: #106ece;
+    -fx-text-fill: #f0f0f0;
+}
+
+.list-cell:hover {
+    -fx-background-color: #2a2a2a;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Scroll bars
+   ----------------------------------------------------------------------------- */
+
+.scroll-bar {
+    -fx-background-color: #1e1e1e;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #3a3a3a;
+    -fx-background-radius: 4px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #505050;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: #1e1e1e;
+    -fx-padding: 2px;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: #606060;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Check boxes (series toggle in sidebar)
+   ----------------------------------------------------------------------------- */
+
 .check-box {
-    -fx-text-fill: #F8F8F8;
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+}
+
+.check-box .box {
+    -fx-background-color: #2a2a2a;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.check-box:selected .box {
+    -fx-background-color: #106ece;
+    -fx-border-color: #106ece;
+}
+
+.check-box .mark {
+    -fx-background-color: #f0f0f0;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Radio buttons (news selector)
+   ----------------------------------------------------------------------------- */
+
+.radio-button {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+}
+
+.radio-button .radio {
+    -fx-background-color: #2a2a2a;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.radio-button:selected .radio {
+    -fx-background-color: #106ece;
+    -fx-border-color: #106ece;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: #f0f0f0;
+    -fx-background-radius: 8px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Sidebar label (series color indicator)
+   ----------------------------------------------------------------------------- */
+
+.label-gray {
+    -fx-background-color: #606060;
+    -fx-background-radius: 3px;
+    -fx-padding: 2 6 2 6;
 }
