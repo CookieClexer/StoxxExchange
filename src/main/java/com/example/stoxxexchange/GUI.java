@@ -2,7 +2,6 @@ package com.example.stoxxexchange;
 
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -15,7 +14,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.scene.layout.HBox;
+import javafx.scene.control.ScrollPane;
 import javafx.stage.Stage;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
@@ -28,7 +27,6 @@ import java.util.List;
 public class GUI extends Application
 {
     String lastQuery = "";
-    String[] suggestions = {""};
     boolean selectingItem = false;
 
     //init other classes
@@ -39,28 +37,43 @@ public class GUI extends Application
     CandleStickChart<String, Number> candleChart;
     ToolBar toolBar;
     ToolBar sideBar;
+    ToolBar newsToolBar;
     ListView<String> newsTicker;
+    ToggleGroup newsToggleGroup;
 
     @Override
     public void start(Stage stage) {
-        //Chart setup
-        ObservableList<String> list = FXCollections.observableArrayList("jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec");
+        // ==================== STAGE SETUP ====================
         stage.setTitle("StoxxExchange");
-        //defining the axes
+
+        // Initialize the toggle group for news radio buttons
+        newsToggleGroup = new ToggleGroup();
+
+        // ==================== CHART SETUP ====================
+        // Define month labels for X-axis
+        ObservableList<String> list = FXCollections.observableArrayList(
+            "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"
+        );
+
+        // Define the axes
         final CategoryAxis xAxis = new CategoryAxis(list);
         xAxis.setLabel("Month");
-
         final NumberAxis yAxis = new NumberAxis();
         yAxis.setLabel("Price");
 
+        // Create candlestick chart
         candleChart = new CandleStickChart<>(xAxis, yAxis);
         candleChart.setLegendVisible(false);
         candleChart.setTitle("Stock Portfolio");
+        candleChart.setData(FXCollections.observableArrayList());
 
-        ComboBox<StockItem> chooseStock = new ComboBox<>(); // Add <StockItem> type
+        // ==================== STOCK SELECTION COMBOBOX ====================
+        // Create editable ComboBox for stock symbol selection
+        ComboBox<StockItem> chooseStock = new ComboBox<>();
         chooseStock.setEditable(true);
         chooseStock.setMaxWidth(150);
 
+        // Set converter to display symbol in the editor
         chooseStock.setConverter(new StringConverter<StockItem>() {
             @Override
             public String toString(StockItem item) {
@@ -69,12 +82,13 @@ public class GUI extends Application
 
             @Override
             public StockItem fromString(String string) {
-                // Allow free text entry - just wrap it as a StockItem with empty name
+                // Allow free text entry - wrap it as a StockItem
                 if (string == null || string.isEmpty()) return null;
                 return new StockItem(string, string);
             }
         });
 
+        // Set cell factory to display full name in dropdown
         chooseStock.setCellFactory(lv -> new ListCell<StockItem>() {
             @Override
             protected void updateItem(StockItem item, boolean empty) {
@@ -83,8 +97,10 @@ public class GUI extends Application
             }
         });
 
+        // Create pause transition for search delay (debounce)
         PauseTransition pause = new PauseTransition(Duration.seconds(1));
 
+        // Handle search after pause (autocomplete functionality)
         pause.setOnFinished(event -> {
             String input = chooseStock.getEditor().getText();
             if (input.length() < 2) return;
@@ -108,7 +124,7 @@ public class GUI extends Application
             chooseStock.show();
         });
 
-        // Add this listener to replace selected name with symbol
+        // Listener to update lastQuery when user selects an item
         chooseStock.getSelectionModel().selectedItemProperty().addListener((obs, oldVal, newVal) -> {
             if (newVal != null) {
                 selectingItem = true;
@@ -117,11 +133,14 @@ public class GUI extends Application
             }
         });
 
+        // Listener to trigger search when user types
         chooseStock.getEditor().textProperty().addListener((obs, oldText, newText) -> {
             if (selectingItem) return;
             pause.playFromStart();
         });
 
+        // ==================== YEAR INPUT FIELDS ====================
+        // Create text fields for date range selection
         TextField startYear = new TextField();
         startYear.setPromptText("Start Year");
         startYear.setMaxWidth(75);
@@ -130,44 +149,59 @@ public class GUI extends Application
         endYear.setPromptText("End Year");
         endYear.setMaxWidth(75);
 
+        // ==================== ADD STOCK BUTTON ====================
+        // Create button to add selected stock to chart
         Button addStock = new Button("Add Stock");
         addStock.setOnAction(new EventHandler<ActionEvent>() {
             @Override
             public void handle(ActionEvent actionEvent) {
+                // Get input values
                 String symbol = chooseStock.getEditor().getText().toUpperCase();
                 String start = startYear.getText();
                 String end = endYear.getText();
 
-                if (symbol.length()>5)
-                {
+                // Validate symbol length
+                if (symbol.length() > 5) {
                     System.out.println("[GUI-addStock] Invalid symbol: " + symbol + " (too long)");
                     return;
                 }
 
+                // Fetch and add stock data to chart
                 addData(data.getSymbolPrice(symbol, start, end), symbol);
 
+                // Clear input fields
                 chooseStock.getEditor().clear();
                 chooseStock.getItems().clear();
                 startYear.clear();
                 endYear.clear();
 
-                newsTicker.getItems().clear();
-                String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
-                if (stockNews != null)
-                {
-                    for (String[] singleNews : stockNews)
-                    {
-                        if (singleNews.length > 1)
-                        {
-                            newsTicker.getItems().add(singleNews[1]);
+                RadioButton rb = new RadioButton(symbol);
+                rb.setToggleGroup(newsToggleGroup);
 
+                String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
+
+                // News ticker listener - display headlines when selected
+                rb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
+                    if (isNowSelected) {
+                        // Populate news ticker with headlines from this stock
+                        ObservableList<String> newsItems = FXCollections.observableArrayList();
+                        if (stockNews != null) {
+                            for (String[] newsItem : stockNews) {
+                                if (newsItem.length > 1) {
+                                    newsItems.add(newsItem[1]); // Add headline
+                                }
+                            }
                         }
+                        newsTicker.setItems(newsItems);
                     }
-                }
+                });
+
+                newsToolBar.getItems().add(rb);
             }
         });
 
-        //Toolbar setup (Bottom)
+        // ==================== TOOLBAR SETUP (BOTTOM) ====================
+        // Create bottom toolbar with input controls
         toolBar = new ToolBar(
             chooseStock,
             startYear,
@@ -175,63 +209,85 @@ public class GUI extends Application
             addStock
         );
 
-        //Toolbar setup Side
+        // ==================== SIDEBAR SETUP (LEFT) ====================
+        // Create vertical sidebar for stock list/controls
         sideBar = new ToolBar();
+        sideBar.setOrientation(Orientation.VERTICAL);
 
+        // ==================== NEWS TICKER SETUP ====================
+        // Fetch general news
         String[][] generalNews = news.getNews();
 
-
+        // Populate news items
         ObservableList<String> items = FXCollections.observableArrayList();
-
         if (generalNews != null) {
             for (String[] singleNews : generalNews) {
-                // Index 1 enthält die Headline (basierend auf Ihrem vorherigen Code)
                 if (singleNews.length > 1) {
                     items.add(singleNews[1]);
                 }
             }
         }
-                /*generalNews[0][1],
-                generalNews[1][1],
-                generalNews[2][1],
-                generalNews[3][1] */
-        newsTicker = new ListView<>(items);
-        newsTicker.setMaxHeight(200);
 
+        // Create news ticker ListView
+        newsTicker = new ListView<>(items);
+        newsTicker.setPrefHeight(200);
+        newsTicker.setMinWidth(1000);
+
+
+        newsToolBar = new ToolBar(new Label("Enable / Disable News:"));
+        newsToolBar.setOrientation(Orientation.VERTICAL);
+        newsToolBar.setMaxWidth(150);
+        newsToolBar.setMinWidth(150);
+
+
+        // ==================== LAYOUT SETUP ====================
+        //Create horizontal Box for news ticker and news selector
+        ScrollPane newsToolBarScroll = new ScrollPane(newsToolBar);
+        newsToolBarScroll.setFitToHeight(true);
+        newsToolBarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        newsToolBarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        newsToolBarScroll.setMaxWidth(150);
+        newsToolBarScroll.setMinWidth(150);
+
+        HBox newsBox = new HBox();
+        newsBox.getChildren().addAll(newsToolBarScroll, newsTicker);
+        HBox.setHgrow(newsTicker, javafx.scene.layout.Priority.ALWAYS);
+
+        // Create vertical box for chart and news ticker
         VBox vbox = new VBox();
-        vbox.getChildren().addAll(candleChart, newsTicker);
+        vbox.getChildren().addAll(candleChart, newsBox);
         VBox.setVgrow(candleChart, javafx.scene.layout.Priority.ALWAYS);
 
-        sideBar.setOrientation(Orientation.VERTICAL);
+        //Create vBox for sideBar and info-Label
+        ScrollPane sideBarScroll = new ScrollPane(sideBar);
+        sideBarScroll.setFitToWidth(true);
+        sideBarScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        sideBarScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
 
-        //Scene setup
+        VBox sideInfo = new VBox();
+        sideInfo.getChildren().addAll(new Label("Select Stocks to \ndisplay on Chart:"), sideBarScroll);
+        sideInfo.setMinWidth(150);
+        sideInfo.setMaxWidth(150);
+        VBox.setVgrow(sideBarScroll, javafx.scene.layout.Priority.ALWAYS);
+
+        // Create horizontal box for sidebar
+        HBox hbox = new HBox();
+        hbox.getChildren().addAll(sideInfo);
+
+        // Create main layout with BorderPane
         BorderPane root = new BorderPane();
         root.setCenter(vbox);
-        HBox hbox = new HBox();
-        ListView listView = new ListView();
-
-        listView.getItems().addAll("Item 1", "Item 2", "Item 3");
-        hbox.getChildren().addAll(sideBar);
-        root.setBottom(toolBar);
         root.setLeft(hbox);
+        root.setBottom(toolBar);
 
+        // ==================== SCENE SETUP ====================
+        // Create and configure scene
         Scene scene = new Scene(root, 800, 600);
         String css = getClass().getResource("/styles/CandleStickChartStyles.css").toExternalForm();
         scene.getStylesheets().add(css);
         stage.setScene(scene);
+        stage.setMaximized(true);
         stage.show();
-
-
-
-
-
-        String[][] newsResults = news.getNews("AAPL", "2025-12-01", "2025-12-30");
-
-        for (int i = 0; i < newsResults.length; i++) {
-            System.out.println("Source: " + newsResults[i][0]);
-            System.out.println("Headline: " + newsResults[i][1]);
-            System.out.println();
-        }
     }
 
     public void addData(String[][] data, String symbol)
