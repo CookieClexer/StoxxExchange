@@ -127,6 +127,8 @@ public class GUI extends Application
             chooseStock.getItems().setAll(items);
             selectingItem = false;
             chooseStock.show();
+
+
         });
 
         // Listener to update lastQuery when user selects an item
