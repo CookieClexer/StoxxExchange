@@ -324,15 +324,14 @@ public class GUI extends Application
             HBox stock = new HBox(5, cb, deleteBtn);
             stock.setAlignment(Pos.CENTER_LEFT);
 
-            // Hide/show listener
+            // Remove/re-add series so the chart axes resize correctly
             cb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
-                if (series.getNode() != null) {
-                    series.getNode().setVisible(isNowSelected);
-                }
-                for (XYChart.Data<String, Number> dataPoint : series.getData()) {
-                    if (dataPoint.getNode() != null) {
-                        dataPoint.getNode().setVisible(isNowSelected);
+                if (isNowSelected) {
+                    if (!candleChart.getData().contains(series)) {
+                        candleChart.getData().add(series);
                     }
+                } else {
+                    candleChart.getData().remove(series);
                 }
             });
 

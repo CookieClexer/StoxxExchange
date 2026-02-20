@@ -15,6 +15,57 @@
 
 
 /* -----------------------------------------------------------------------------
+   Root / Scene background
+   ----------------------------------------------------------------------------- */
+
+.root {
+    -fx-base: #1e1e1e;
+    -fx-background: #121212;
+    -fx-background-color: #121212;
+    -fx-text-fill: #f0f0f0;
+    -fx-font-family: "System";
+}
+
+
+/* -----------------------------------------------------------------------------
+   Labels
+   ----------------------------------------------------------------------------- */
+
+.label {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+}
+
+
+/* -----------------------------------------------------------------------------
+   VBox / HBox / BorderPane containers
+   ----------------------------------------------------------------------------- */
+
+.vbox, .hbox {
+    -fx-background-color: #121212;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Scroll pane (sidebar and news toolbar wrapper)
+   ----------------------------------------------------------------------------- */
+
+.scroll-pane {
+    -fx-background-color: #1e1e1e;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: #1e1e1e;
+}
+
+.scroll-pane .corner {
+    -fx-background-color: #1e1e1e;
+}
+
+
+/* -----------------------------------------------------------------------------
    Candlestick chart – candle nodes
    ----------------------------------------------------------------------------- */
 
@@ -361,6 +412,34 @@
 
 .check-box .mark {
     -fx-background-color: #f0f0f0;
+}
+
+
+/* -----------------------------------------------------------------------------
+   Radio buttons (news selector)
+   ----------------------------------------------------------------------------- */
+
+.radio-button {
+    -fx-text-fill: #f0f0f0;
+    -fx-font-size: 12px;
+}
+
+.radio-button .radio {
+    -fx-background-color: #2a2a2a;
+    -fx-border-color: #3a3a3a;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+}
+
+.radio-button:selected .radio {
+    -fx-background-color: #106ece;
+    -fx-border-color: #106ece;
+}
+
+.radio-button:selected .dot {
+    -fx-background-color: #f0f0f0;
+    -fx-background-radius: 8px;
 }
 
 
