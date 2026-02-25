@@ -21,6 +21,8 @@ import javafx.scene.chart.XYChart;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
+import javax.tools.Tool;
+import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -175,7 +177,7 @@ public class GUI extends Application
 
                 // Apply defaults for partial year range input
                 if (start.isEmpty()) start = "1900";
-                if (end.isEmpty()) end = "9999";
+                if (end.isEmpty()) end = String.valueOf(Year.now().getValue());
 
                 // Fetch and add stock data to chart
                 addData(data.getSymbolPrice(symbol, start, end), symbol);
@@ -186,10 +188,12 @@ public class GUI extends Application
                 startYear.clear();
                 endYear.clear();
 
+
                 // Only add a news RadioButton the first time this symbol is added
                 if (!newsRadioButtons.containsKey(symbol)) {
                     RadioButton rb = new RadioButton(symbol);
                     rb.setToggleGroup(newsToggleGroup);
+
 
                     String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
 
@@ -209,9 +213,11 @@ public class GUI extends Application
                         }
                     });
 
+
                     newsRadioButtons.put(symbol, rb);
                     newsToolBar.getItems().add(rb);
                 }
+
             }
         });
 
@@ -254,6 +260,32 @@ public class GUI extends Application
         newsToolBar.setMaxWidth(150);
         newsToolBar.setMinWidth(150);
 
+        if (!newsRadioButtons.containsKey("general"))
+        {
+            RadioButton generalNewsRb = new RadioButton("General-News");
+            generalNewsRb.setToggleGroup(newsToggleGroup);
+            generalNewsRb.setSelected(true);
+
+            String[][] genNews = news.getNews();
+            Tooltip genNewsTooltip = new Tooltip(); // Assuming summary is at index 2
+
+            generalNewsRb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {;
+                if (isNowSelected) {
+                    ObservableList<String> generalNewsItems = FXCollections.observableArrayList();
+                    if (genNews != null) {
+                        for (String[] newsItem : genNews) {
+                            if (newsItem.length > 1) {
+                                generalNewsItems.add(newsItem[1]); // Add headline and summary
+
+                            }
+                        }
+                    }
+                    newsTicker.setItems(generalNewsItems);
+                }
+            });
+
+            newsToolBar.getItems().add(generalNewsRb);
+        }
 
         // ==================== LAYOUT SETUP ====================
         //Create horizontal Box for news ticker and news selector
