@@ -175,7 +175,7 @@ public class GUI extends Application {
         sideBar.setOrientation(Orientation.VERTICAL);
 
         Button clearAll = new Button("Clear All");
-        clearAll.setStyle("-fx-background-color: transparent; -fx-text-fill: red; -fx-cursor: hand;");
+        clearAll.setStyle("-fx-background-color: transparent; -fx-text-fill: #992626; -fx-cursor: hand;");
         clearAll.setOnAction(_ -> new ArrayList<>(deleteButtons).forEach(Button::fire));
         sideBar.getItems().add(clearAll);
 
@@ -295,7 +295,7 @@ public class GUI extends Application {
             });
 
             Button deleteBtn = new Button("✕");
-            deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: red; -fx-cursor: hand;");
+            deleteBtn.setStyle("-fx-background-color: transparent; -fx-text-fill: #992626; -fx-cursor: hand;");
 
             HBox stock = new HBox(5, cb, deleteBtn);
             stock.setAlignment(Pos.CENTER_LEFT);
