@@ -71,7 +71,7 @@ public class GUI extends Application {
 
         ComboBox<StockItem> chooseStock = new ComboBox<>();
         chooseStock.setEditable(true);
-        chooseStock.setMaxWidth(150);
+        chooseStock.setMaxWidth(200);
 
         // Textfeld zeigt das Kürzel, Dropdown zeigt den vollständigen Firmennamen
         chooseStock.setConverter(new StringConverter<>() {
@@ -131,11 +131,11 @@ public class GUI extends Application {
 
         TextField startYear = new TextField();
         startYear.setPromptText("Start Year");
-        startYear.setMaxWidth(75);
+        startYear.setMaxWidth(100);
 
         TextField endYear = new TextField();
         endYear.setPromptText("End Year");
-        endYear.setMaxWidth(75);
+        endYear.setMaxWidth(100);
 
         Button addStock = new Button("Add Stock");
         addStock.setOnAction(_ -> {
