@@ -17,7 +17,7 @@ import java.io.StringReader;
 
 public class News
 {
-    private String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
+    private final String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
 
     public String[][] getNews() // return: source; headline; summary; url;
     {
@@ -39,7 +39,7 @@ public class News
                 JsonArray jsonArray = reader.readArray();
                 int count = jsonArray.size();
 
-                if (jsonArray == null || jsonArray.isEmpty() || count == 0)
+                if (jsonArray.isEmpty())
                 {
                     System.out.println("[News-getNews(1)] No news found.\n");
                     return new String[0][0];
@@ -47,13 +47,16 @@ public class News
 
                 String[][] out = new String[count][4];
                 System.out.printf("[News-getNews(1)] Total news: %d (array Size: %d)\n", count, out.length);
+
                 for (int i = 0; i < count; i++)
                 {
                     JsonObject item = jsonArray.getJsonObject(i);
+
                     String source = item.getString("source", "");
                     String headline = item.getString("headline", "");
                     String summary = item.getString("summary", "");
                     String url = item.getString("url", "");
+
                     out[i][0] = source;
                     out[i][1] = headline;
                     out[i][2] = summary;
@@ -70,20 +73,6 @@ public class News
         }
 
     }
-
-    public ObservableList<String> getNewsHeadlines() {
-        String[][] newsData = getNews();
-        ObservableList<String> headlines = FXCollections.observableArrayList();
-
-        for (String[] newsItem : newsData) {
-            if (newsItem.length > 1) { // Sicherstellen, dass die Headline vorhanden ist
-                headlines.add(newsItem[1]); // Index 1 enthält die Headline
-            }
-        }
-
-        return headlines;
-    }
-
 
     public String[][] getNews(String symbol, String start, String end) // return: source; headline; summary; url;
     {
@@ -104,7 +93,7 @@ public class News
                 JsonArray jsonArray = reader.readArray();
                 int count = jsonArray.size();
 
-                if (jsonArray == null || jsonArray.isEmpty() || count == 0)
+                if (jsonArray.isEmpty())
                 {
                     System.out.println("[News-getNews(2)] No news found.\n");
                     return new String[0][0];

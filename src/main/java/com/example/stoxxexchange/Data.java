@@ -4,19 +4,17 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-import jakarta.json.Json;            // Geändert: javax -> jakarta
-import jakarta.json.JsonObject;      // Geändert: javax -> jakarta
-import jakarta.json.JsonReader;      // Geändert: javax -> jakarta
-import jakarta.json.JsonArray;       // Geändert: javax -> jakarta
+import jakarta.json.Json;
+import jakarta.json.JsonObject;
+import jakarta.json.JsonReader;
+import jakarta.json.JsonArray;
 
-import java.security.Key;
 import java.util.*;
-import java.io.StringReader;
 
 public class Data
 {
-    private String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
-    private String alphaVantageAPIKey = "BTU5EKWIEMWAXLL3";
+    private final String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
+    private final String alphaVantageAPIKey = "BTU5EKWIEMWAXLL3";
 
     public String[] getSymbolName(String input)
     {
@@ -25,6 +23,7 @@ public class Data
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(URL_US))
                 .build();
+
         try
         {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -46,6 +45,7 @@ public class Data
 
                 String[] out = new String[count * 2];
                 System.out.printf("[Data-getSymbolName] Total results: %d (array Size: %d)\n", count, out.length);
+
                 for (int i = 0; i < count * 2; i = i + 2)
                 {
                     JsonObject item = results.getJsonObject(i / 2);
@@ -91,19 +91,15 @@ public class Data
             {
                 JsonObject jsonObject = reader.readObject();
                 JsonObject results = jsonObject.getJsonObject("Monthly Time Series");
-                int count = results.size();
 
 
-                java.util.List<String> sortedKeys = new java.util.ArrayList<>(results.keySet());
-                java.util.Collections.sort(sortedKeys);
-
-                if (results == null || results.isEmpty() || count == 0)
+                if (results.isEmpty())
                 {
                     System.out.println("[Data-getSymbolName] No results found.\n");
                     return new String[0][0];
                 }
 
-                System.out.printf("[Data-getSymbolPrice] Total results: %d\n", count);
+                System.out.printf("[Data-getSymbolPrice] Total results: %d\n", results.size());
 
                 String year = startYear;
                 List<String> keys = new ArrayList<>();
@@ -135,8 +131,10 @@ public class Data
                     String highPrice = priceData.getString("2. high", "N/A");
                     String lowPrice = priceData.getString("3. low", "N/A");
                     String volume = priceData.getString("5. volume", "N/A");
+
                     System.out.printf("[Data-getSymbolPrice] Date: %s, Open Price: %s, Close Price: %s, High Price: %s, Low Price: %s, Volume: %s\n",
                             dateKey, openPrice, closePrice, highPrice, lowPrice, volume);
+
                     out[i][0] = dateKey;
                     out[i][1] = openPrice;
                     out[i][2] = closePrice;
@@ -154,7 +152,6 @@ public class Data
             {
                 e.printStackTrace();
             }
-            return null;
         } catch (Exception e)
         {
             e.printStackTrace();
