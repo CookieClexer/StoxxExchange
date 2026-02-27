@@ -24,9 +24,7 @@ import javafx.scene.chart.XYChart;
 import javafx.util.Duration;
 import javafx.util.StringConverter;
 
-import javax.tools.Tool;
 import java.awt.*;
-import java.net.URI;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -55,6 +53,9 @@ public class GUI extends Application
     ToolBar newsToolBar;
     ListView<Hyperlink> newsTicker;
     ToggleGroup newsToggleGroup;
+
+    Stage browserStage = new Stage();
+    Browser browser = new Browser(browserStage);
 
     @Override
     public void start(Stage stage) {
@@ -216,14 +217,7 @@ public class GUI extends Application
                                         Hyperlink link = new Hyperlink(newsItem[1]);
                                         String url = newsItem[3];
                                         link.setOnAction(e -> {
-                                            if(Desktop.isDesktopSupported())
-                                            {
-                                                try {
-                                                    Desktop.getDesktop().browse(new java.net.URI(url));
-                                                } catch (Exception ex) {
-                                                    System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
-                                                }
-                                            }
+                                            browser.loadSite(url, browserStage);
                                         });
                                         newsItems.add(link); // Add headline
                                     }
@@ -277,16 +271,7 @@ public class GUI extends Application
                     Hyperlink link = new Hyperlink(singleNews[1]);
                     String url = singleNews[3];
                     link.setOnAction(e -> {
-                        if(Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))
-                        {
-                            new Thread(() -> {
-                                try {
-                                    Desktop.getDesktop().browse(new URI(url));
-                                } catch (Exception ex) {
-                                    System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
-                                }
-                            });
-                        }
+                        browser.loadSite(url, browserStage);
                     });
                     items.add(link);
                 }
@@ -322,14 +307,7 @@ public class GUI extends Application
                                 Hyperlink link = new Hyperlink(newsItem[1]);
                                 String url = newsItem[3];
                                 link.setOnAction(e -> {
-                                    if(Desktop.isDesktopSupported())
-                                    {
-                                        try {
-                                            Desktop.getDesktop().browse(new java.net.URI(url));
-                                        } catch (Exception ex) {
-                                            System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
-                                        }
-                                    }
+                                    browser.loadSite(url, browserStage);
                                 });
                                 generalNewsItems.add(link); // Add headline
                             }
@@ -390,6 +368,9 @@ public class GUI extends Application
         stage.setScene(scene);
         stage.setMaximized(true);
         stage.show();
+
+        Stage test = new Stage();
+        test.setTitle("Test");
     }
 
     public void addData(String[][] data, String symbol)
