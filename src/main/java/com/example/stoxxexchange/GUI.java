@@ -11,6 +11,9 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.chart.*;
 import javafx.scene.control.*;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
@@ -22,6 +25,8 @@ import javafx.util.Duration;
 import javafx.util.StringConverter;
 
 import javax.tools.Tool;
+import java.awt.*;
+import java.net.URI;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,12 +45,15 @@ public class GUI extends Application
     // Maps symbol -> its RadioButton in newsToolBar
     Map<String, RadioButton> newsRadioButtons = new HashMap<>();
 
+    //List of all deleteButtons for clear all functionality
+    List<Button> deleteButtons = new ArrayList<>();
+
     //init JavaFX components
     CandleStickChart<String, Number> candleChart;
     ToolBar toolBar;
     ToolBar sideBar;
     ToolBar newsToolBar;
-    ListView<String> newsTicker;
+    ListView<Hyperlink> newsTicker;
     ToggleGroup newsToggleGroup;
 
     @Override
@@ -201,11 +209,23 @@ public class GUI extends Application
                     rb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {
                         if (isNowSelected) {
                             // Populate news ticker with headlines from this stock
-                            ObservableList<String> newsItems = FXCollections.observableArrayList();
+                            ObservableList<Hyperlink> newsItems = FXCollections.observableArrayList();
                             if (stockNews != null) {
                                 for (String[] newsItem : stockNews) {
                                     if (newsItem.length > 1) {
-                                        newsItems.add(newsItem[1]); // Add headline
+                                        Hyperlink link = new Hyperlink(newsItem[1]);
+                                        String url = newsItem[3];
+                                        link.setOnAction(e -> {
+                                            if(Desktop.isDesktopSupported())
+                                            {
+                                                try {
+                                                    Desktop.getDesktop().browse(new java.net.URI(url));
+                                                } catch (Exception ex) {
+                                                    System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
+                                                }
+                                            }
+                                        });
+                                        newsItems.add(link); // Add headline
                                     }
                                 }
                             }
@@ -235,16 +255,40 @@ public class GUI extends Application
         sideBar = new ToolBar();
         sideBar.setOrientation(Orientation.VERTICAL);
 
+        Button clearAll = new Button("Clear All");
+        clearAll.setStyle("-fx-background-color: transparent; -fx-text-fill: red; -fx-cursor: hand;");
+        clearAll.setOnAction(e -> {
+            for (int i = 0; i < deleteButtons.size(); i++) {
+                deleteButtons.get(i).fire(); // Trigger all delete buttons to clear chart and sidebar
+                }
+            });
+
+        sideBar.getItems().add(clearAll);
+
         // ==================== NEWS TICKER SETUP ====================
         // Fetch general news
         String[][] generalNews = news.getNews();
 
         // Populate news items
-        ObservableList<String> items = FXCollections.observableArrayList();
+        ObservableList<Hyperlink> items = FXCollections.observableArrayList();
         if (generalNews != null) {
             for (String[] singleNews : generalNews) {
                 if (singleNews.length > 1) {
-                    items.add(singleNews[1]);
+                    Hyperlink link = new Hyperlink(singleNews[1]);
+                    String url = singleNews[3];
+                    link.setOnAction(e -> {
+                        if(Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE))
+                        {
+                            new Thread(() -> {
+                                try {
+                                    Desktop.getDesktop().browse(new URI(url));
+                                } catch (Exception ex) {
+                                    System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
+                                }
+                            });
+                        }
+                    });
+                    items.add(link);
                 }
             }
         }
@@ -271,12 +315,23 @@ public class GUI extends Application
 
             generalNewsRb.selectedProperty().addListener((obs, wasSelected, isNowSelected) -> {;
                 if (isNowSelected) {
-                    ObservableList<String> generalNewsItems = FXCollections.observableArrayList();
+                    ObservableList<Hyperlink> generalNewsItems = FXCollections.observableArrayList();
                     if (genNews != null) {
                         for (String[] newsItem : genNews) {
                             if (newsItem.length > 1) {
-                                generalNewsItems.add(newsItem[1]); // Add headline and summary
-
+                                Hyperlink link = new Hyperlink(newsItem[1]);
+                                String url = newsItem[3];
+                                link.setOnAction(e -> {
+                                    if(Desktop.isDesktopSupported())
+                                    {
+                                        try {
+                                            Desktop.getDesktop().browse(new java.net.URI(url));
+                                        } catch (Exception ex) {
+                                            System.out.println("[GUI-newsLink] Error opening URL: " + ex.getMessage());
+                                        }
+                                    }
+                                });
+                                generalNewsItems.add(link); // Add headline
                             }
                         }
                     }
@@ -416,6 +471,8 @@ public class GUI extends Application
                     newsRadioButtons.remove(symbol);
                 }
             });
+
+            deleteButtons.add(deleteBtn);
 
             sideBar.getItems().add(stock);
         }

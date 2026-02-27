@@ -13,19 +13,23 @@ import javafx.scene.shape.Line;
 import javafx.scene.shape.Path;
 import javafx.util.Duration;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Objects;
 
 /**
  * Created by gzemlyakov.
  * gzemlyakov@gmail.com
  */
-public class CandleStickChart<X, Y> extends XYChart<X, Y> {
+public class CandleStickChart<X, Y> extends XYChart<X, Y>
+{
 
     private static final double DEFAULT_CANDLE_WIDTH = 20d;
 
-    private double candleWidth;
+    private final double candleWidth;
 
-    private ObservableList<Data<X, Y>> horizontalMarkers;
+    private final ObservableList<Data<X, Y>> horizontalMarkers;
 
     /**
      * Constructs a XYChart given the two axes. The initial content for the chart
@@ -35,26 +39,30 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
      * @param xAxis X Axis for this XY chart
      * @param yAxis Y Axis for this XY chart
      */
-    public CandleStickChart(Axis<X> xAxis, Axis<Y> yAxis) {
+    public CandleStickChart(Axis<X> xAxis, Axis<Y> yAxis)
+    {
         super(xAxis, yAxis);
         getStylesheets().add(getClass().getResource("/styles/CandleStickChartStyles.css").toExternalForm());
         candleWidth = DEFAULT_CANDLE_WIDTH;
         horizontalMarkers = FXCollections.observableArrayList();
-        horizontalMarkers.addListener((InvalidationListener)observable -> layoutPlotChildren());
+        horizontalMarkers.addListener((InvalidationListener) observable -> layoutPlotChildren());
     }
 
-    public void addHorizontalValueMarker(Data<X, Y> marker) {
+    public void addHorizontalValueMarker(Data<X, Y> marker)
+    {
         Objects.requireNonNull(marker, "the marker must not be null");
         if (horizontalMarkers.contains(marker)) return;
         Line line = new Line();
-        marker.setNode(line );
+        marker.setNode(line);
         getPlotChildren().add(line);
         horizontalMarkers.add(marker);
     }
 
-    public void removeHorizontalValueMarker(Data<X, Y> marker) {
+    public void removeHorizontalValueMarker(Data<X, Y> marker)
+    {
         Objects.requireNonNull(marker, "the marker must not be null");
-        if (marker.getNode() != null) {
+        if (marker.getNode() != null)
+        {
             getPlotChildren().remove(marker.getNode());
             marker.setNode(null);
         }
@@ -62,20 +70,24 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
     }
 
     @Override
-    protected void dataItemAdded(Series<X, Y> series, int itemIndex, Data<X, Y> item) {
+    protected void dataItemAdded(Series<X, Y> series, int itemIndex, Data<X, Y> item)
+    {
         Node candle = createCandle(getData().indexOf(series), item, itemIndex);
-        if (shouldAnimate()) {
+        if (shouldAnimate())
+        {
             candle.setOpacity(0);
             getPlotChildren().add(candle);
             // fade in new candle
             FadeTransition ft = new FadeTransition(Duration.millis(500), candle);
             ft.setToValue(1);
             ft.play();
-        } else {
+        } else
+        {
             getPlotChildren().add(candle);
         }
         // always draw average line on top
-        if (series.getNode() != null) {
+        if (series.getNode() != null)
+        {
             series.getNode().toFront();
         }
     }
@@ -88,20 +100,24 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
      * @param itemIndex   The index of the data item in the series
      * @return New candle node to represent the give data item
      */
-    private Node createCandle(int seriesIndex, final Data item, int itemIndex) {
+    private Node createCandle(int seriesIndex, final Data item, int itemIndex)
+    {
         Node candle = item.getNode();
         // check if candle has already been created
-        if (candle instanceof Candle) {
+        if (candle instanceof Candle)
+        {
             ((Candle) candle).setSeriesAndDataStyleClasses("series" + seriesIndex, "data" + itemIndex);
-        } else {
+        } else
+        {
             candle = new Candle("series" + seriesIndex, "data" + itemIndex);
             item.setNode(candle);
-            if (item.getExtraValue() instanceof CandleStickExtraValues) {
-                CandleStickExtraValues extras = (CandleStickExtraValues) item.getExtraValue();
+            if (item.getExtraValue() instanceof CandleStickExtraValues extras)
+            {
                 String dateLabel = extras.getDate() != null ? extras.getDate() : getData().get(seriesIndex).getName();
 
                 // Format date from "YYYY-MM-DD" to "DD.MM.YYYY"
-                if (dateLabel != null && dateLabel.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                if (dateLabel != null && dateLabel.matches("\\d{4}-\\d{2}-\\d{2}"))
+                {
                     String[] parts = dateLabel.split("-");
                     dateLabel = parts[2] + "." + parts[1] + "." + parts[0];
                 }
@@ -109,11 +125,11 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
                 String tooltipText = "";
                 tooltipText +=
                         extras.getStockName() + "\n" +
-                        "Date: " + dateLabel + "\n" +
-                        "Open: " + item.getYValue() + "\n" +
-                        "Close: " + extras.getClose() + "\n" +
-                        "High: " + extras.getHigh() + "\n" +
-                        "Low: " + extras.getLow();
+                                "Date: " + dateLabel + "\n" +
+                                "Open: " + item.getYValue() + "\n" +
+                                "Close: " + extras.getClose() + "\n" +
+                                "High: " + extras.getHigh() + "\n" +
+                                "Low: " + extras.getLow();
 
                 Tooltip tooltip = new Tooltip(tooltipText);
                 tooltip.setShowDelay(Duration.ZERO);
@@ -124,37 +140,45 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
     }
 
     @Override
-    protected void dataItemRemoved(Data<X, Y> item, Series<X, Y> series) {
+    protected void dataItemRemoved(Data<X, Y> item, Series<X, Y> series)
+    {
         final Node candle = item.getNode();
-        if (shouldAnimate()) {
+        if (shouldAnimate())
+        {
             // fade out old candle
             FadeTransition ft = new FadeTransition(Duration.millis(500), candle);
             ft.setToValue(0);
             ft.setOnFinished(actionEvent -> getPlotChildren().remove(candle));
             ft.play();
-        } else {
+        } else
+        {
             getPlotChildren().remove(candle);
         }
     }
 
     @Override
-    protected void dataItemChanged(Data<X, Y> item) {
+    protected void dataItemChanged(Data<X, Y> item)
+    {
     }
 
     @Override
-    protected void seriesAdded(Series<X, Y> series, int seriesIndex) {
+    protected void seriesAdded(Series<X, Y> series, int seriesIndex)
+    {
         // handle any data already in series
-        for (int j = 0; j < series.getData().size(); j++) {
+        for (int j = 0; j < series.getData().size(); j++)
+        {
             Data item = series.getData().get(j);
             Node candle = createCandle(seriesIndex, item, j);
-            if (shouldAnimate()) {
+            if (shouldAnimate())
+            {
                 candle.setOpacity(0);
                 getPlotChildren().add(candle);
                 // fade in new candle
                 FadeTransition ft = new FadeTransition(Duration.millis(500), candle);
                 ft.setToValue(1);
                 ft.play();
-            } else {
+            } else
+            {
                 getPlotChildren().add(candle);
             }
         }
@@ -166,17 +190,21 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
     }
 
     @Override
-    protected void seriesRemoved(Series<X, Y> series) {
+    protected void seriesRemoved(Series<X, Y> series)
+    {
         // remove all candle nodes
-        for (XYChart.Data<X, Y> d : series.getData()) {
+        for (XYChart.Data<X, Y> d : series.getData())
+        {
             final Node candle = d.getNode();
-            if (shouldAnimate()) {
+            if (shouldAnimate())
+            {
                 // fade out old candle
                 FadeTransition ft = new FadeTransition(Duration.millis(500), candle);
                 ft.setToValue(0);
                 ft.setOnFinished(actionEvent -> getPlotChildren().remove(candle));
                 ft.play();
-            } else {
+            } else
+            {
                 getPlotChildren().remove(candle);
             }
         }
@@ -184,19 +212,22 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
 
     @Override
     @SuppressWarnings("unchecked")
-    protected void layoutPlotChildren() {
+    protected void layoutPlotChildren()
+    {
         if (getData() == null) return;
-        for (int seriesIndex = 0; seriesIndex < getData().size(); seriesIndex++) {
+        for (int seriesIndex = 0; seriesIndex < getData().size(); seriesIndex++)
+        {
             Series<X, Y> series = getData().get(seriesIndex);
             Iterator<Data<X, Y>> iterator = getDisplayedDataIterator(series);
-            while (iterator.hasNext()) {
+            while (iterator.hasNext())
+            {
                 Data<X, Y> item = iterator.next();
                 double x = getXAxis().getDisplayPosition(getCurrentDisplayedXValue(item));
                 double y = getYAxis().getDisplayPosition(getCurrentDisplayedYValue(item));
                 Node itemNode = item.getNode();
                 CandleStickExtraValues<Y> extra = (CandleStickExtraValues<Y>) item.getExtraValue();
-                if (itemNode instanceof Candle) {
-                    Candle candle = (Candle) itemNode;
+                if (itemNode instanceof Candle candle)
+                {
 
                     double close = getYAxis().getDisplayPosition(extra.getClose());
                     double high = getYAxis().getDisplayPosition(extra.getHigh());
@@ -208,7 +239,8 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
                 }
             }
         }
-        for (Data<X, Y> horizontalMarker : horizontalMarkers) {
+        for (Data<X, Y> horizontalMarker : horizontalMarkers)
+        {
             Line line = (Line) horizontalMarker.getNode();
             line.setStartX(0);
             line.setEndX(getBoundsInLocal().getWidth());
@@ -229,53 +261,67 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
      */
     @Override
     @SuppressWarnings("unchecked")
-    protected void updateAxisRange() {
+    protected void updateAxisRange()
+    {
         // For candle stick chart we need to override this method as we need to let the axis know that they need to be able
         // to cover the whole area occupied by the high to low range not just its center data value
         final Axis<X> xa = getXAxis();
         final Axis<Y> ya = getYAxis();
         List<X> xData = null;
         List<Y> yData = null;
-        if (xa.isAutoRanging()) {
+        if (xa.isAutoRanging())
+        {
             xData = new ArrayList<>();
         }
-        if (ya.isAutoRanging()) {
+        if (ya.isAutoRanging())
+        {
             yData = new ArrayList<>();
         }
-        if (xData != null || yData != null) {
-            for (Series<X, Y> series : getData()) {
-                for (Data<X, Y> data : series.getData()) {
-                    if (xData != null) {
+        if (xData != null || yData != null)
+        {
+            for (Series<X, Y> series : getData())
+            {
+                for (Data<X, Y> data : series.getData())
+                {
+                    if (xData != null)
+                    {
                         xData.add(data.getXValue());
                     }
-                    if (yData != null) {
+                    if (yData != null)
+                    {
                         CandleStickExtraValues<Y> extras = (CandleStickExtraValues<Y>) data.getExtraValue();
-                        if (extras != null) {
+                        if (extras != null)
+                        {
                             yData.add(extras.getHigh());
                             yData.add(extras.getLow());
-                        } else {
+                        } else
+                        {
                             yData.add(data.getYValue());
                         }
                     }
                 }
             }
-            if (xData != null) {
+            if (xData != null)
+            {
                 xa.invalidateRange(xData);
             }
-            if (yData != null) {
+            if (yData != null)
+            {
                 ya.invalidateRange(yData);
             }
         }
     }
 
-    public static class CandleStickExtraValues<Y> {
-        private Y close;
-        private Y high;
-        private Y low;
-        private String date;
-        private String stockName;
+    public static class CandleStickExtraValues<Y>
+    {
+        private final Y close;
+        private final Y high;
+        private final Y low;
+        private final String date;
+        private final String stockName;
 
-        public CandleStickExtraValues(Y close, Y high, Y low) {
+        public CandleStickExtraValues(Y close, Y high, Y low)
+        {
             this.close = close;
             this.high = high;
             this.low = low;
@@ -283,7 +329,8 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             this.stockName = null;
         }
 
-        public CandleStickExtraValues(Y close, Y high, Y low, String date) {
+        public CandleStickExtraValues(Y close, Y high, Y low, String date)
+        {
             this.close = close;
             this.high = high;
             this.low = low;
@@ -291,7 +338,8 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             this.stockName = null;
         }
 
-        public CandleStickExtraValues(Y close, Y high, Y low, String date, String stockName) {
+        public CandleStickExtraValues(Y close, Y high, Y low, String date, String stockName)
+        {
             this.close = close;
             this.high = high;
             this.low = low;
@@ -299,23 +347,28 @@ public class CandleStickChart<X, Y> extends XYChart<X, Y> {
             this.stockName = stockName;
         }
 
-        public Y getClose() {
+        public Y getClose()
+        {
             return close;
         }
 
-        public Y getHigh() {
+        public Y getHigh()
+        {
             return high;
         }
 
-        public Y getLow() {
+        public Y getLow()
+        {
             return low;
         }
 
-        public String getDate() {
+        public String getDate()
+        {
             return date;
         }
 
-        public String getStockName() {
+        public String getStockName()
+        {
             return stockName;
         }
     }
