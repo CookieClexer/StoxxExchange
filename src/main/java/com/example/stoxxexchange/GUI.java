@@ -33,9 +33,10 @@ public class GUI extends Application {
     // Verhindert, dass der Text-Listener eine neue Suche auslöst, während ein Dropdown-Eintrag ausgewählt wird
     private boolean selectingItem = false;
 
-    private final Data data = new Data();
-    private final News news = new News();
+    // Service Layer - zentrale Business-Logik
+    private final StockExchangeService stockExchangeService;
 
+    // UI State
     private final Map<String, RadioButton> newsRadioButtons = new HashMap<>();
     private final List<Button> deleteButtons = new ArrayList<>();
 
@@ -46,7 +47,14 @@ public class GUI extends Application {
     private ToggleGroup newsToggleGroup;
 
     private final Stage browserStage = new Stage();
-    private final Browser browser = new Browser(browserStage);
+
+    public GUI() {
+        Data data = new Data();
+        News news = new News();
+        Browser browser = new Browser(browserStage);
+
+        this.stockExchangeService = new StockExchangeService(data, news, browser);
+    }
 
     @Override
     public void start(Stage stage) {
@@ -103,7 +111,7 @@ public class GUI extends Application {
             if (input.equalsIgnoreCase(lastQuery)) return;
 
             lastQuery = input;
-            String[] rawResults = data.getSymbolName(input);
+            String[] rawResults = stockExchangeService.searchStockSymbols(input);
 
             // Rohergebnis wechselt zwischen Symbol und Name ab
             List<StockItem> items = new ArrayList<>();
@@ -146,7 +154,7 @@ public class GUI extends Application {
 
             if (symbol.length() > 5) return;
 
-            addData(data.getSymbolPrice(symbol, start, end), symbol);
+            addData(stockExchangeService.getStockPriceData(symbol, start, end), symbol);
 
             chooseStock.getEditor().clear();
             chooseStock.getItems().clear();
@@ -158,7 +166,7 @@ public class GUI extends Application {
                 RadioButton rb = new RadioButton(symbol);
                 rb.setToggleGroup(newsToggleGroup);
 
-                String[][] stockNews = news.getNews(symbol, start + "-01-01", end + "-12-31");
+                String[][] stockNews = stockExchangeService.getStockNews(symbol, start + "-01-01", end + "-12-31");
 
                 rb.selectedProperty().addListener((_, _, isNowSelected) -> {
                     if (isNowSelected) newsTicker.setItems(buildNewsLinks(stockNews));
@@ -179,7 +187,7 @@ public class GUI extends Application {
         clearAll.setOnAction(_ -> new ArrayList<>(deleteButtons).forEach(Button::fire));
         sideBar.getItems().add(clearAll);
 
-        String[][] generalNews = news.getNews();
+        String[][] generalNews = stockExchangeService.getGeneralNews();
 
         newsTicker = new ListView<>(buildNewsLinks(generalNews));
         newsTicker.setPrefHeight(200);
@@ -242,7 +250,7 @@ public class GUI extends Application {
             if (item.length > 3) {
                 Hyperlink link = new Hyperlink(item[1]);
                 String url = item[3];
-                link.setOnAction(_ -> browser.loadSite(url, browserStage));
+                link.setOnAction(_ -> stockExchangeService.openUrlInBrowser(url, browserStage));
                 links.add(link);
             }
         }
