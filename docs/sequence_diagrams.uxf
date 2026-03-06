@@ -1,0 +1,561 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <zoom_level>7</zoom_level>
+
+  <!-- ============================================================ -->
+  <!-- DIAGRAM 1: Stock-Suche und Hinzufügen zum Chart              -->
+  <!-- ============================================================ -->
+  <element>
+    <id>UMLNote</id>
+    <coordinates><x>10</x><y>10</y><w>700</w><h>30</h></coordinates>
+    <panel_attributes>bg=light_gray
+Sequenzdiagramm 1: Aktie suchen und zum Chart hinzufügen (addStock)</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLActor</id>
+    <coordinates><x>30</x><y>60</y><w>40</w><h>60</h></coordinates>
+    <panel_attributes>User</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>140</x><y>60</y><w>100</w><h>30</w></coordinates>
+    <panel_attributes>GUI</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>310</x><y>60</y><w>140</w><h>30</h></coordinates>
+    <panel_attributes>StockExchangeService</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>510</x><y>60</y><w>80</w><h>30</h></coordinates>
+    <panel_attributes>Data</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>650</x><y>60</y><w>120</w><h>30</h></coordinates>
+    <panel_attributes>AlphaVantage API</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <!-- Lifelines -->
+  <element>
+    <id>SequenceDiagram</id>
+    <coordinates><x>50</x><y>120</y><w>10</w><h>500</h></coordinates>
+    <panel_attributes>lt=.</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <!-- Step 1: User tippt Suchbegriff -->
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>10</x><y>135</y><w>700</w><h>20</h></coordinates>
+    <panel_attributes>bg=white
+User tippt Suchbegriff (>=2 Zeichen) in ComboBox</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>50</x><y>165</y><w>150</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+Eingabe (PauseTransition 1s)</panel_attributes>
+    <additional_attributes>0;10;130;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>195</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+searchStockSymbols(input)</panel_attributes>
+    <additional_attributes>0;10;160;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>225</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getSymbolName(input)</panel_attributes>
+    <additional_attributes>0;10;190;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>255</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+HTTP GET finnhub /search?q=input</panel_attributes>
+    <additional_attributes>0;10;165;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>285</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+JSON {result:[{symbol,description}]}</panel_attributes>
+    <additional_attributes>165;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>315</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[] (symbol, name alternierend)</panel_attributes>
+    <additional_attributes>190;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>345</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[] rawResults</panel_attributes>
+    <additional_attributes>160;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>375</y><w>220</w><h>20</h></coordinates>
+    <panel_attributes>bg=lightyellow
+GUI baut List&lt;StockItem&gt; und zeigt Dropdown</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>50</x><y>405</y><w>150</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+Klick "Add Stock"</panel_attributes>
+    <additional_attributes>0;10;130;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>435</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getStockPriceData(symbol, start, end)</panel_attributes>
+    <additional_attributes>0;10;160;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>465</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getSymbolPrice(symbol, start, end)</panel_attributes>
+    <additional_attributes>0;10;190;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>495</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+HTTP GET AlphaVantage TIME_SERIES_MONTHLY</panel_attributes>
+    <additional_attributes>0;10;165;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>525</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+JSON {Monthly Time Series}</panel_attributes>
+    <additional_attributes>165;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>555</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[][] (date,open,close,high,low,vol)</panel_attributes>
+    <additional_attributes>190;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>585</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[][] priceData</panel_attributes>
+    <additional_attributes>160;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>615</y><w>220</w><h>20</h></coordinates>
+    <panel_attributes>bg=lightyellow
+GUI: addData() → CandleStickChart-Series hinzufügen + Sidebar-Eintrag</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+
+  <!-- ============================================================ -->
+  <!-- DIAGRAM 2: Allgemeine News laden und im Browser öffnen       -->
+  <!-- ============================================================ -->
+  <element>
+    <id>UMLNote</id>
+    <coordinates><x>10</x><y>670</y><w>700</w><h>30</h></coordinates>
+    <panel_attributes>bg=light_gray
+Sequenzdiagramm 2: Allgemeine News laden und News-Link im Browser öffnen</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLActor</id>
+    <coordinates><x>30</x><y>720</y><w>40</w><h>60</h></coordinates>
+    <panel_attributes>User</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>140</x><y>720</y><w>100</w><h>30</h></coordinates>
+    <panel_attributes>GUI</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>310</x><y>720</y><w>140</w><h>30</h></coordinates>
+    <panel_attributes>StockExchangeService</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>510</x><y>720</y><w>80</w><h>30</h></coordinates>
+    <panel_attributes>News</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>650</x><y>720</y><w>120</w><h>30</h></coordinates>
+    <panel_attributes>Finnhub API</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>830</x><y>720</y><w>80</w><h>30</h></coordinates>
+    <panel_attributes>Browser</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <!-- App-Start: News laden -->
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>10</x><y>795</y><w>700</w><h>20</h></coordinates>
+    <panel_attributes>bg=white
+Anwendungsstart: GUI.start() lädt allgemeine News</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>825</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getGeneralNews()</panel_attributes>
+    <additional_attributes>0;10;160;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>855</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getNews()</panel_attributes>
+    <additional_attributes>0;10;190;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>885</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+HTTP GET finnhub /news?category=general</panel_attributes>
+    <additional_attributes>0;10;165;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>545</x><y>915</y><w>185</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+JSON Array [{source,headline,summary,url}]</panel_attributes>
+    <additional_attributes>165;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>945</y><w>210</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[][] newsData</panel_attributes>
+    <additional_attributes>190;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>975</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+String[][] generalNews</panel_attributes>
+    <additional_attributes>160;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>1005</y><w>220</w><h>20</h></coordinates>
+    <panel_attributes>bg=lightyellow
+GUI: buildNewsLinks() → ListView mit Hyperlinks</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <!-- User klickt auf Hyperlink -->
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>10</x><y>1035</y><w>700</w><h>20</h></coordinates>
+    <panel_attributes>bg=white
+User klickt auf einen News-Hyperlink</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>50</x><y>1065</y><w>150</w><h>30</coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+Klick auf Hyperlink</panel_attributes>
+    <additional_attributes>0;10;130;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1095</y><w>180</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+openUrlInBrowser(url, browserStage)</panel_attributes>
+    <additional_attributes>0;10;160;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>1125</y><w>530</w><h>30</h></coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+loadSite(url, browserStage)</panel_attributes>
+    <additional_attributes>0;10;510;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>820</x><y>1155</y><w>200</w><h>20</h></coordinates>
+    <panel_attributes>bg=lightyellow
+Browser: OS-Befehl oder WebView.load(url)</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>360</x><y>1185</y><w>530</w><h>30</coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+(void)</panel_attributes>
+    <additional_attributes>510;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>1215</y><w>200</w><h>20</coordinates>
+    <panel_attributes>bg=lightyellow
+News-Artikel wird im Browser angezeigt</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+
+  <!-- ============================================================ -->
+  <!-- DIAGRAM 3: Aktie aus Chart entfernen                         -->
+  <!-- ============================================================ -->
+  <element>
+    <id>UMLNote</id>
+    <coordinates><x>10</x><y>1270</y><w>700</w><h>30</coordinates>
+    <panel_attributes>bg=light_gray
+Sequenzdiagramm 3: Aktie aus Chart und Sidebar entfernen (Delete-Button)</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLActor</id>
+    <coordinates><x>30</x><y>1320</y><w>40</w><h>60</coordinates>
+    <panel_attributes>User</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>140</x><y>1320</y><w>100</w><h>30</coordinates>
+    <panel_attributes>GUI</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>310</x><y>1320</y><w>120</w><h>30</coordinates>
+    <panel_attributes>CandleStickChart</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>490</x><y>1320</y><w>100</w><h>30</coordinates>
+    <panel_attributes>sideBar (ToolBar)</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLObject</id>
+    <coordinates><x>650</x><y>1320</y><w>110</w><h>30</coordinates>
+    <panel_attributes>newsToolBar (ToolBar)</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>50</x><y>1390</y><w>150</w><h>30</coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+Klick auf "✕" (deleteBtn)</panel_attributes>
+    <additional_attributes>0;10;130;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1420</y><w>185</w><h>30</coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getData().remove(series)</panel_attributes>
+    <additional_attributes>0;10;165;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1450</y><w>185</w><h>30</coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+(series entfernt)</panel_attributes>
+    <additional_attributes>165;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1480</y><w>365</w><h>30</coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getItems().remove(stockHBox)</panel_attributes>
+    <additional_attributes>0;10;345;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1510</y><w>365</w><h>30</coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+(HBox entfernt)</panel_attributes>
+    <additional_attributes>345;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>1540</y><w>400</w><h>20</coordinates>
+    <panel_attributes>bg=lightyellow
+GUI: Prüft ob noch weitere Jahre dieses Symbols in der Sidebar vorhanden sind</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>UMLNote</id>
+    <coordinates><x>140</x><y>1570</y><w>400</w><h>20</coordinates>
+    <panel_attributes>bg=white
+[alt: Keine weiteren Jahre dieses Symbols vorhanden]</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1600</y><w>540</w><h>30</coordinates>
+    <panel_attributes>lt=->
+m1=
+m2=	extPosition=0.5
+getItems().remove(newsRadioButton)</panel_attributes>
+    <additional_attributes>0;10;520;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>Relation</id>
+    <coordinates><x>185</x><y>1630</y><w>540</w><h>30</coordinates>
+    <panel_attributes>lt=<-
+m1=
+m2=	extPosition=0.5
+(RadioButton entfernt)</panel_attributes>
+    <additional_attributes>520;10;0;10</additional_attributes>
+  </element>
+
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates><x>140</x><y>1660</y><w>300</w><h>20</coordinates>
+    <panel_attributes>bg=lightyellow
+deleteButtons.remove(deleteBtn) → Cleanup abgeschlossen</panel_attributes>
+    <additional_attributes/>
+  </element>
+
+</diagram>
