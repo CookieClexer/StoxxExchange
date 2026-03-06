@@ -14,11 +14,20 @@ import java.security.Key;
 import java.util.*;
 import java.io.StringReader;
 
+/*
+ * StoxxExchange
+ * Klasse: News
+ * Entwickelt von: Jakob
+ * Beschreibung: Diese Klasse ist für die Interaktion mit der Finnhub API zuständig, um Nachrichten abzurufen. Es gibt zwei Methoden:
+ * 1. getNews(): Diese Methode ruft allgemeine Nachrichten ab, ohne einen Symbol. Sie gibt ein 2D-Array zurück, das die Quelle, Überschrift, Zusammenfassung und URL jeder Nachricht enthält.
+ * 2. getNews(String symbol, String start, String end): Diese Methode ruft Nachrichten für ein bestimmtes Symbol und einen bestimmten Zeitraum ab. Sie nimmt das Symbol, das Startdatum
+ */
 
 public class News
 {
     private final String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
 
+    // Funktion zum Abrufen von allgemeinen Nachrichten (ohne Symbolfilter)
     public String[][] getNews() // return: source; headline; summary; url;
     {
         String URL_US = "https://finnhub.io/api/v1/news?category=general&token=" + finnhubAPIKey;
@@ -52,11 +61,13 @@ public class News
                 {
                     JsonObject item = jsonArray.getJsonObject(i);
 
+                    // benötigte Felder extrahieren, mit Default-Werten falls sie fehlen
                     String source = item.getString("source", "");
                     String headline = item.getString("headline", "");
                     String summary = item.getString("summary", "");
                     String url = item.getString("url", "");
 
+                    // extrahierte Werte in das Ausgabe-Array einfügen
                     out[i][0] = source;
                     out[i][1] = headline;
                     out[i][2] = summary;
@@ -74,6 +85,7 @@ public class News
 
     }
 
+    // Funktion zum Abrufen von Nachrichten für ein bestimmtes Symbol und Zeitraum (Polymorphe Methode)
     public String[][] getNews(String symbol, String start, String end) // return: source; headline; summary; url;
     {
         String URL_US = "https://finnhub.io/api/v1/company-news?symbol=" + symbol + "&from=" + start + "&to=" + end + "&token=" + finnhubAPIKey;
@@ -104,11 +116,14 @@ public class News
 
                 for (int i = 0; i < count; i++)
                 {
+                    // benötigte Felder extrahieren, mit Default-Werten falls sie fehlen
                     JsonObject item = jsonArray.getJsonObject(i);
                     String source = item.getString("source", "");
                     String headline = item.getString("headline", "");
                     String summary = item.getString("summary", "");
                     String url = item.getString("url", "");
+
+                    // extrahierte Werte in das Ausgabe-Array einfügen
                     out[i][0] = source;
                     out[i][1] = headline;
                     out[i][2] = summary;
