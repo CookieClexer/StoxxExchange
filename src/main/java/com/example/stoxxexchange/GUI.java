@@ -8,6 +8,7 @@ import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -86,7 +87,7 @@ public class GUI extends Application {
         // Kerzenchart erstellen und konfigurieren
         candleChart = new CandleStickChart<>(xAxis, yAxis);
         candleChart.setLegendVisible(false);
-        candleChart.setTitle("Stock Portfolio");
+        candleChart.setTitle("StoxxExchange - Everything starts with analysis");
         candleChart.setData(FXCollections.observableArrayList());
 
         //Textfeld mit Dropdown für die Aktiensuche erstellen
@@ -273,6 +274,7 @@ public class GUI extends Application {
 
         //Stage einstellen und anzeigen
         stage.setTitle("StoxxExchange");
+        stage.getIcons().add(new Image("icon.png"));
         stage.setScene(scene);
         stage.setMaximized(true);
         stage.show();
