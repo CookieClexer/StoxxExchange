@@ -23,8 +23,8 @@ import java.util.*;
 
 public class Data
 {
-    private final String finnhubAPIKey = "";
-    private final String alphaVantageAPIKey = "";
+    private final String finnhubAPIKey = "d5suolhr01qtkd5gajigd5suolhr01qtkd5gajj0";
+    private final String alphaVantageAPIKey = "BTU5EKWIEMWAXLL3";
 
     // Funktion: Sucht nach Aktien-Symbolen und Namen basierend auf der Benutzereingabe.
     public String[] getSymbolName(String input)
